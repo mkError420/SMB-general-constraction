@@ -350,6 +350,61 @@ async function startServer() {
     res.json({ ok: true });
   });
 
+  // Protected: Update SEO Settings
+  app.put('/api/admin/seo', requireAdmin, (req, res) => {
+    const b = (req.body ?? {}) as Record<string, unknown>;
+    const prev = db.siteData.seo ?? {
+      siteUrl: 'https://smbarabian.com',
+      defaultTitleEn: '',
+      defaultTitleAr: '',
+      defaultDescriptionEn: '',
+      defaultDescriptionAr: '',
+      defaultKeywordsEn: '',
+      defaultKeywordsAr: '',
+      ogImageUrl: '/assets/smb/hero-refinery.jpg',
+      twitterHandle: '',
+      googleVerification: '',
+      bingVerification: '',
+      robotsIndex: true,
+      pages: {},
+    };
+    let siteUrl = cleanString(b.siteUrl ?? prev.siteUrl, 240).replace(/\/+$/, '');
+    if (siteUrl && !/^https?:\/\//.test(siteUrl)) siteUrl = `https://${siteUrl}`;
+    const pagesInput = (b.pages && typeof b.pages === 'object') ? (b.pages as Record<string, Record<string, unknown>>) : {};
+    const pageKeys = ['home', 'about', 'services', 'manpower', 'certifications', 'clients', 'contact'] as const;
+    const pages: Record<string, { titleEn: string; titleAr: string; descriptionEn: string; descriptionAr: string; keywordsEn: string; keywordsAr: string }> = { ...(prev.pages ?? {}) };
+    for (const pk of pageKeys) {
+      if (pagesInput[pk] && typeof pagesInput[pk] === 'object') {
+        const p = pagesInput[pk];
+        pages[pk] = {
+          titleEn: cleanString(p.titleEn, 200),
+          titleAr: cleanString(p.titleAr, 200),
+          descriptionEn: cleanString(p.descriptionEn, 400),
+          descriptionAr: cleanString(p.descriptionAr, 400),
+          keywordsEn: cleanString(p.keywordsEn, 400),
+          keywordsAr: cleanString(p.keywordsAr, 400),
+        };
+      }
+    }
+    db.siteData.seo = {
+      siteUrl: siteUrl || 'https://smbarabian.com',
+      defaultTitleEn: cleanString(b.defaultTitleEn ?? prev.defaultTitleEn, 200),
+      defaultTitleAr: cleanString(b.defaultTitleAr ?? prev.defaultTitleAr, 200),
+      defaultDescriptionEn: cleanString(b.defaultDescriptionEn ?? prev.defaultDescriptionEn, 400),
+      defaultDescriptionAr: cleanString(b.defaultDescriptionAr ?? prev.defaultDescriptionAr, 400),
+      defaultKeywordsEn: cleanString(b.defaultKeywordsEn ?? prev.defaultKeywordsEn, 400),
+      defaultKeywordsAr: cleanString(b.defaultKeywordsAr ?? prev.defaultKeywordsAr, 400),
+      ogImageUrl: sanitizeSafeUrl(b.ogImageUrl ?? prev.ogImageUrl, '/assets/smb/hero-refinery.jpg'),
+      twitterHandle: cleanString(b.twitterHandle ?? prev.twitterHandle, 80),
+      googleVerification: cleanString(b.googleVerification ?? prev.googleVerification, 160),
+      bingVerification: cleanString(b.bingVerification ?? prev.bingVerification, 160),
+      robotsIndex: typeof b.robotsIndex === 'boolean' ? b.robotsIndex : prev.robotsIndex,
+      pages,
+    };
+    saveDb();
+    res.json(db.siteData.seo);
+  });
+
   // Protected: Update Site Settings
   app.put('/api/admin/settings', requireAdmin, (req, res) => {
     const b = req.body as Partial<SiteSettings>;

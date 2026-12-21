@@ -195,6 +195,40 @@ export interface InquiryItem {
   adminNote: string;
 }
 
+export type SeoPageKey =
+  | 'home'
+  | 'about'
+  | 'services'
+  | 'manpower'
+  | 'certifications'
+  | 'clients'
+  | 'contact';
+
+export interface PageSeoConfig {
+  titleEn: string;
+  titleAr: string;
+  descriptionEn: string;
+  descriptionAr: string;
+  keywordsEn: string;
+  keywordsAr: string;
+}
+
+export interface SeoSettings {
+  siteUrl: string;
+  defaultTitleEn: string;
+  defaultTitleAr: string;
+  defaultDescriptionEn: string;
+  defaultDescriptionAr: string;
+  defaultKeywordsEn: string;
+  defaultKeywordsAr: string;
+  ogImageUrl: string;
+  twitterHandle: string;
+  googleVerification: string;
+  bingVerification: string;
+  robotsIndex: boolean;
+  pages: Partial<Record<SeoPageKey, PageSeoConfig>>;
+}
+
 export interface SiteData {
   settings: SiteSettings;
   services: ServiceItem[];
@@ -203,6 +237,7 @@ export interface SiteData {
   team: TeamMember[];
   clients?: ClientItem[];
   sections: ContentSections;
+  seo?: SeoSettings;
   updatedAt: string;
 }
 
@@ -211,6 +246,7 @@ export type AdminPermission =
   | 'inquiries'
   | 'comingSoon'
   | 'settings'
+  | 'seo'
   | 'about'
   | 'services'
   | 'manpower'

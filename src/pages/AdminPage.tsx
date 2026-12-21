@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   LogOut,
   Save,
+  Search,
   Settings,
   Shield,
   Trash2,
@@ -25,6 +26,7 @@ import { ComingSoonEditor } from '../components/admin/ComingSoonEditor';
 import { RolesManager } from '../components/admin/RolesManager';
 import { AboutPageEditor } from '../components/admin/AboutPageEditor';
 import { ClientsEditor } from '../components/admin/ClientsEditor';
+import { SeoEditor } from '../components/admin/SeoEditor';
 import { PasswordInput } from '../components/admin/PasswordInput';
 import {
   CertificationsEditor,
@@ -41,6 +43,7 @@ type AdminTab =
   | 'inquiries'
   | 'comingSoon'
   | 'settings'
+  | 'seo'
   | 'about'
   | 'services'
   | 'manpower'
@@ -273,6 +276,7 @@ export function AdminPage() {
       title: 'Pages & Content',
       items: [
         { id: 'settings', label: 'Settings & Hero', icon: Settings },
+        { id: 'seo', label: 'SEO Manager', icon: Search },
         { id: 'about', label: 'About Page', icon: Building2 },
         { id: 'sections', label: 'Page Content', icon: FileText },
         { id: 'comingSoon', label: 'Coming Soon', icon: Clock },
@@ -609,6 +613,15 @@ export function AdminPage() {
           {tab === 'settings' && (
             <SettingsEditor
               initial={siteData.settings}
+              apiCall={apiCall}
+              onSaved={handleSaved}
+              onError={handleError}
+            />
+          )}
+
+          {tab === 'seo' && (
+            <SeoEditor
+              initial={siteData.seo}
               apiCall={apiCall}
               onSaved={handleSaved}
               onError={handleError}

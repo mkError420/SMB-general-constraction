@@ -2,6 +2,7 @@ import { SiteProvider, useSite } from './context/SiteContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { QuoteModal } from './components/QuoteModal';
+import { SeoHead } from './components/SeoHead';
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
 import { ServicesPage } from './pages/ServicesPage';
@@ -16,16 +17,27 @@ function AppShell() {
   const { route, siteData, loading, error, refreshSiteData, lang, adminAuth, adminToken } = useSite();
 
   if (route === 'admin') {
-    return <AdminPage />;
+    return (
+      <>
+        <SeoHead />
+        <AdminPage />
+      </>
+    );
   }
 
   const isAdminSignedIn = adminAuth.authenticated && Boolean(adminToken);
   if (!loading && !error && siteData?.settings.comingSoon?.enabled && !isAdminSignedIn) {
-    return <ComingSoonPage />;
+    return (
+      <>
+        <SeoHead />
+        <ComingSoonPage />
+      </>
+    );
   }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F5F7FA] text-[#121B33]">
+      <SeoHead />
       <Navbar />
       <main className="flex-1">
         {loading ? (

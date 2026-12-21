@@ -8,6 +8,7 @@ const ALL_PERMISSIONS: { id: AdminPermission; label: string }[] = [
   { id: 'inquiries', label: 'Inquiries / RFQs' },
   { id: 'comingSoon', label: 'Coming Soon' },
   { id: 'settings', label: 'Settings & Hero' },
+  { id: 'seo', label: 'SEO Manager' },
   { id: 'about', label: 'About Page' },
   { id: 'services', label: 'Services' },
   { id: 'manpower', label: 'Manpower Trades' },

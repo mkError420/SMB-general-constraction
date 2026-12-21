@@ -38,6 +38,51 @@ if (($path === '/api.php' || str_ends_with($path, '/api.php')) && isset($_GET['r
     }
 }
 
+// --- Dynamic SEO Endpoints (robots.txt & sitemap.xml) ---
+if ($path === '/robots.txt' && $method === 'GET') {
+    $site = load_site_data($pdo);
+    $seo = isset($site['seo']) && is_array($site['seo']) ? $site['seo'] : [];
+    $siteUrl = rtrim((string)($seo['siteUrl'] ?? 'https://smbarabian.com'), '/');
+    $allowIndex = !array_key_exists('robotsIndex', $seo) || (bool)$seo['robotsIndex'];
+    header('Content-Type: text/plain; charset=utf-8');
+    if ($allowIndex) {
+        echo "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: {$siteUrl}/sitemap.xml\n";
+    } else {
+        echo "User-agent: *\nDisallow: /\n";
+    }
+    exit;
+}
+
+if ($path === '/sitemap.xml' && $method === 'GET') {
+    $site = load_site_data($pdo);
+    $seo = isset($site['seo']) && is_array($site['seo']) ? $site['seo'] : [];
+    $siteUrl = rtrim((string)($seo['siteUrl'] ?? 'https://smbarabian.com'), '/');
+    $lastmod = substr((string)($site['updatedAt'] ?? gmdate('Y-m-d')), 0, 10);
+    $routes = [
+        ['/', '1.0', 'weekly'],
+        ['/about', '0.9', 'monthly'],
+        ['/services', '0.9', 'weekly'],
+        ['/manpower', '0.8', 'weekly'],
+        ['/certifications', '0.8', 'monthly'],
+        ['/clients', '0.8', 'weekly'],
+        ['/contact', '0.9', 'monthly'],
+    ];
+    header('Content-Type: application/xml; charset=utf-8');
+    echo "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
+    echo "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
+    foreach ($routes as [$rPath, $priority, $freq]) {
+        $loc = htmlspecialchars($siteUrl . $rPath, ENT_XML1, 'UTF-8');
+        echo "  <url>\n";
+        echo "    <loc>{$loc}</loc>\n";
+        echo "    <lastmod>{$lastmod}</lastmod>\n";
+        echo "    <changefreq>{$freq}</changefreq>\n";
+        echo "    <priority>{$priority}</priority>\n";
+        echo "  </url>\n";
+    }
+    echo "</urlset>\n";
+    exit;
+}
+
 // --- Public routes ---
 if ($path === '/api/site' && $method === 'GET') {
     json_response(load_site_data($pdo));
@@ -138,6 +183,52 @@ if (preg_match('#^/api/admin/inquiries/([^/]+)$#', $path, $m)) {
         }
         json_response(['ok' => true]);
     }
+}
+
+// --- Admin SEO Settings ---
+if ($path === '/api/admin/seo' && $method === 'PUT') {
+    require_admin($pdo, 'seo');
+    $site = load_site_data($pdo);
+    $b = read_json_body();
+    $prev = isset($site['seo']) && is_array($site['seo']) ? $site['seo'] : [];
+    $siteUrl = rtrim(clean_str($b['siteUrl'] ?? ($prev['siteUrl'] ?? 'https://smbarabian.com'), 240), '/');
+    if ($siteUrl !== '' && !str_starts_with($siteUrl, 'http://') && !str_starts_with($siteUrl, 'https://')) {
+        $siteUrl = 'https://' . $siteUrl;
+    }
+    $pageKeys = ['home', 'about', 'services', 'manpower', 'certifications', 'clients', 'contact'];
+    $pages = isset($prev['pages']) && is_array($prev['pages']) ? $prev['pages'] : [];
+    if (isset($b['pages']) && is_array($b['pages'])) {
+        foreach ($pageKeys as $pk) {
+            if (isset($b['pages'][$pk]) && is_array($b['pages'][$pk])) {
+                $p = $b['pages'][$pk];
+                $pages[$pk] = [
+                    'titleEn' => clean_str($p['titleEn'] ?? '', 200),
+                    'titleAr' => clean_str($p['titleAr'] ?? '', 200),
+                    'descriptionEn' => clean_str($p['descriptionEn'] ?? '', 400),
+                    'descriptionAr' => clean_str($p['descriptionAr'] ?? '', 400),
+                    'keywordsEn' => clean_str($p['keywordsEn'] ?? '', 400),
+                    'keywordsAr' => clean_str($p['keywordsAr'] ?? '', 400),
+                ];
+            }
+        }
+    }
+    $site['seo'] = [
+        'siteUrl' => $siteUrl ?: 'https://smbarabian.com',
+        'defaultTitleEn' => clean_str($b['defaultTitleEn'] ?? ($prev['defaultTitleEn'] ?? ''), 200),
+        'defaultTitleAr' => clean_str($b['defaultTitleAr'] ?? ($prev['defaultTitleAr'] ?? ''), 200),
+        'defaultDescriptionEn' => clean_str($b['defaultDescriptionEn'] ?? ($prev['defaultDescriptionEn'] ?? ''), 400),
+        'defaultDescriptionAr' => clean_str($b['defaultDescriptionAr'] ?? ($prev['defaultDescriptionAr'] ?? ''), 400),
+        'defaultKeywordsEn' => clean_str($b['defaultKeywordsEn'] ?? ($prev['defaultKeywordsEn'] ?? ''), 400),
+        'defaultKeywordsAr' => clean_str($b['defaultKeywordsAr'] ?? ($prev['defaultKeywordsAr'] ?? ''), 400),
+        'ogImageUrl' => sanitize_safe_url($b['ogImageUrl'] ?? ($prev['ogImageUrl'] ?? ''), '/assets/smb/hero-refinery.jpg'),
+        'twitterHandle' => clean_str($b['twitterHandle'] ?? ($prev['twitterHandle'] ?? ''), 80),
+        'googleVerification' => clean_str($b['googleVerification'] ?? ($prev['googleVerification'] ?? ''), 160),
+        'bingVerification' => clean_str($b['bingVerification'] ?? ($prev['bingVerification'] ?? ''), 160),
+        'robotsIndex' => isset($b['robotsIndex']) ? (bool)$b['robotsIndex'] : (bool)($prev['robotsIndex'] ?? true),
+        'pages' => $pages,
+    ];
+    save_site_data($pdo, $site);
+    json_response($site['seo']);
 }
 
 // --- Admin Settings ---
@@ -808,7 +899,7 @@ function ensure_runtime_tables(PDO $pdo): void {
     // Seed default roles
     $seedRoles = [
         ['super_admin', 'Super Admin', 'Full access to all settings, content, inquiries, and user roles.', all_permission_keys(), 1],
-        ['editor', 'Content Editor', 'Manage website pages, services, manpower trades, documents, and team.', ['overview','comingSoon','settings','about','services','manpower','certifications','clients','team','sections'], 0],
+        ['editor', 'Content Editor', 'Manage website pages, services, manpower trades, documents, and team.', ['overview','comingSoon','settings','seo','about','services','manpower','certifications','clients','team','sections'], 0],
         ['manager', 'Inquiries Manager', 'View and respond to customer inquiries and quote requests.', ['overview','inquiries'], 0],
     ];
     $rIns = $pdo->prepare('INSERT IGNORE INTO admin_roles (id, name, description, permissions, is_system) VALUES (:id, :n, :d, :p, :s)');
@@ -833,7 +924,7 @@ function ensure_runtime_tables(PDO $pdo): void {
 }
 
 function all_permission_keys(): array {
-    return ['overview','inquiries','comingSoon','settings','about','services','manpower','certifications','clients','team','sections','roles','security'];
+    return ['overview','inquiries','comingSoon','settings','seo','about','services','manpower','certifications','clients','team','sections','roles','security'];
 }
 
 function clean_permissions($input): array {

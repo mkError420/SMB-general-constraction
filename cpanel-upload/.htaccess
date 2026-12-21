@@ -11,8 +11,10 @@ RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
   Require all denied
 </FilesMatch>
 
-# Route all /api/* requests to PHP backend
+# Route all /api/*, sitemap.xml, and robots.txt requests to PHP backend
 RewriteRule ^api(/.*)?$ api.php [QSA,L]
+RewriteRule ^sitemap\.xml$ api.php [QSA,L]
+RewriteRule ^robots\.txt$ api.php [QSA,L]
 
 # Allow direct access to api.php and real static files/folders
 RewriteCond %{REQUEST_FILENAME} -f [OR]
