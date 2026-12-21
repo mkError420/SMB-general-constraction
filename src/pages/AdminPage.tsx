@@ -17,12 +17,14 @@ import {
   Clock,
   UserCog,
   Building2,
+  Handshake,
 } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { AdminAuthGate } from '../components/admin/AdminAuthGate';
 import { ComingSoonEditor } from '../components/admin/ComingSoonEditor';
 import { RolesManager } from '../components/admin/RolesManager';
 import { AboutPageEditor } from '../components/admin/AboutPageEditor';
+import { ClientsEditor } from '../components/admin/ClientsEditor';
 import { PasswordInput } from '../components/admin/PasswordInput';
 import {
   CertificationsEditor,
@@ -43,6 +45,7 @@ type AdminTab =
   | 'services'
   | 'manpower'
   | 'certifications'
+  | 'clients'
   | 'team'
   | 'sections'
   | 'roles'
@@ -266,6 +269,7 @@ export function AdminPage() {
     { id: 'services', label: 'Services', icon: Briefcase },
     { id: 'manpower', label: 'Manpower Trades', icon: Wrench },
     { id: 'certifications', label: 'Documents & ISO', icon: FileCheck2 },
+    { id: 'clients', label: 'Our Clients', icon: Handshake },
     { id: 'team', label: 'Key Contacts', icon: Users },
     { id: 'sections', label: 'Page Content', icon: FileText },
     { id: 'roles', label: 'Users & Roles', icon: UserCog },
@@ -594,6 +598,16 @@ export function AdminPage() {
           {tab === 'certifications' && (
             <CertificationsEditor
               certifications={siteData.certifications}
+              apiCall={apiCall}
+              onSaved={handleSaved}
+              onError={handleError}
+            />
+          )}
+
+          {tab === 'clients' && (
+            <ClientsEditor
+              clients={siteData.clients ?? []}
+              sections={siteData.sections}
               apiCall={apiCall}
               onSaved={handleSaved}
               onError={handleError}

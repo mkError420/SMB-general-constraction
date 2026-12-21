@@ -7,6 +7,7 @@ import { AboutPage } from './pages/AboutPage';
 import { ServicesPage } from './pages/ServicesPage';
 import { ManpowerPage } from './pages/ManpowerPage';
 import { CertificationsPage } from './pages/CertificationsPage';
+import { ClientsPage } from './pages/ClientsPage';
 import { ContactPage } from './pages/ContactPage';
 import { AdminPage } from './pages/AdminPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
@@ -57,6 +58,7 @@ function AppShell() {
             {route === 'services' && <ServicesPage />}
             {route === 'manpower' && <ManpowerPage />}
             {route === 'certifications' && <CertificationsPage />}
+            {route === 'clients' && <ClientsPage />}
             {route === 'contact' && <ContactPage />}
           </>
         )}

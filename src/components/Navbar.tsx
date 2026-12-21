@@ -8,6 +8,7 @@ const NAV_ITEMS: { route: PageRoute; en: string; ar: string }[] = [
   { route: 'services', en: 'Services', ar: 'الخدمات' },
   { route: 'manpower', en: 'Manpower', ar: 'القوى العاملة' },
   { route: 'certifications', en: 'Documents', ar: 'الاعتمادات' },
+  { route: 'clients', en: 'Our Clients', ar: 'عملاؤنا' },
   { route: 'contact', en: 'Contact', ar: 'اتصل بنا' },
 ];
 

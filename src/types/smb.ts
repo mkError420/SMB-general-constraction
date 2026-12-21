@@ -111,6 +111,20 @@ export interface TeamMember {
   email: string;
 }
 
+export interface ClientItem {
+  id: string;
+  order: number;
+  nameEn: string;
+  nameAr: string;
+  sectorEn: string;
+  sectorAr: string;
+  descriptionEn: string;
+  descriptionAr: string;
+  logoUrl: string;
+  websiteUrl: string;
+  active: boolean;
+}
+
 export interface PillarItem {
   id: string;
   titleEn: string;
@@ -156,6 +170,12 @@ export interface ContentSections {
   aboutTeamTitleAr?: string;
   aboutTeamSubtitleEn?: string;
   aboutTeamSubtitleAr?: string;
+  clientsBannerEyebrowEn?: string;
+  clientsBannerEyebrowAr?: string;
+  clientsBannerTitleEn?: string;
+  clientsBannerTitleAr?: string;
+  clientsBannerSubtitleEn?: string;
+  clientsBannerSubtitleAr?: string;
 }
 
 export type InquiryStatus = 'new' | 'in_progress' | 'responded' | 'closed';
@@ -181,6 +201,7 @@ export interface SiteData {
   manpowerCategories: ManpowerCategory[];
   certifications: CertificationItem[];
   team: TeamMember[];
+  clients?: ClientItem[];
   sections: ContentSections;
   updatedAt: string;
 }
@@ -194,6 +215,7 @@ export type AdminPermission =
   | 'services'
   | 'manpower'
   | 'certifications'
+  | 'clients'
   | 'team'
   | 'sections'
   | 'roles'
@@ -232,5 +254,6 @@ export type PageRoute =
   | 'services'
   | 'manpower'
   | 'certifications'
+  | 'clients'
   | 'contact'
   | 'admin';

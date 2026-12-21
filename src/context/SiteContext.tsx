@@ -15,6 +15,7 @@ const ROUTE_PATHS: Record<PageRoute, string> = {
   services: '/services',
   manpower: '/manpower',
   certifications: '/certifications',
+  clients: '/clients',
   contact: '/contact',
   admin: '/admin',
 };

@@ -12,6 +12,7 @@ export function Footer() {
     { route: 'services', en: 'Our Services', ar: 'خدماتنا' },
     { route: 'manpower', en: 'Available Manpower', ar: 'القوى العاملة المتاحة' },
     { route: 'certifications', en: 'Documentation & ISO', ar: 'الوثائق والشهادات' },
+    { route: 'clients', en: 'Our Clients', ar: 'عملاؤنا' },
     { route: 'contact', en: 'Contact Us', ar: 'تواصل معنا' },
   ];
 

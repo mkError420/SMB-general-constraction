@@ -8,6 +8,7 @@ import { createServer as createViteServer } from 'vite';
 import { createInitialSeedData, type DatabaseSchema } from './server/seedData.ts';
 import type {
   CertificationItem,
+  ClientItem,
   ContentSections,
   InquiryItem,
   InquiryStatus,
@@ -656,6 +657,71 @@ async function startServer() {
     res.json({ ok: true });
   });
 
+  // Protected: Clients CRUD
+  app.post('/api/admin/clients', requireAdmin, (req, res) => {
+    const b = req.body as Partial<ClientItem>;
+    const nameEn = cleanString(b.nameEn, 160);
+    const nameAr = cleanString(b.nameAr, 160);
+    if (!nameEn && !nameAr) {
+      res.status(400).json({ error: 'Client name is required.' });
+      return;
+    }
+    if (!Array.isArray(db.siteData.clients)) db.siteData.clients = [];
+    const nextOrder = db.siteData.clients.length + 1;
+    const item: ClientItem = {
+      id: makeId('cl'),
+      order: Number.isFinite(Number(b.order)) ? Number(b.order) : nextOrder,
+      nameEn: nameEn || nameAr,
+      nameAr: nameAr || nameEn,
+      sectorEn: cleanString(b.sectorEn, 120),
+      sectorAr: cleanString(b.sectorAr, 120),
+      descriptionEn: cleanString(b.descriptionEn, 600),
+      descriptionAr: cleanString(b.descriptionAr, 600),
+      logoUrl: b.logoUrl ? sanitizeSafeUrl(b.logoUrl, '') : '',
+      websiteUrl: b.websiteUrl ? sanitizeSafeUrl(b.websiteUrl, '') : '',
+      active: typeof b.active === 'boolean' ? b.active : true,
+    };
+    db.siteData.clients.push(item);
+    db.siteData.clients.sort((a, z) => a.order - z.order);
+    saveDb();
+    res.status(201).json(item);
+  });
+
+  app.put('/api/admin/clients/:id', requireAdmin, (req, res) => {
+    if (!Array.isArray(db.siteData.clients)) db.siteData.clients = [];
+    const item = db.siteData.clients.find((c) => c.id === req.params.id);
+    if (!item) {
+      res.status(404).json({ error: 'Client not found.' });
+      return;
+    }
+    const b = req.body as Partial<ClientItem>;
+    if (b.order !== undefined && Number.isFinite(Number(b.order))) item.order = Number(b.order);
+    if (b.nameEn !== undefined) item.nameEn = cleanString(b.nameEn, 160);
+    if (b.nameAr !== undefined) item.nameAr = cleanString(b.nameAr, 160);
+    if (b.sectorEn !== undefined) item.sectorEn = cleanString(b.sectorEn, 120);
+    if (b.sectorAr !== undefined) item.sectorAr = cleanString(b.sectorAr, 120);
+    if (b.descriptionEn !== undefined) item.descriptionEn = cleanString(b.descriptionEn, 600);
+    if (b.descriptionAr !== undefined) item.descriptionAr = cleanString(b.descriptionAr, 600);
+    if (b.logoUrl !== undefined) item.logoUrl = b.logoUrl ? sanitizeSafeUrl(b.logoUrl, '') : '';
+    if (b.websiteUrl !== undefined) item.websiteUrl = b.websiteUrl ? sanitizeSafeUrl(b.websiteUrl, '') : '';
+    if (typeof b.active === 'boolean') item.active = b.active;
+    db.siteData.clients.sort((a, z) => a.order - z.order);
+    saveDb();
+    res.json(item);
+  });
+
+  app.delete('/api/admin/clients/:id', requireAdmin, (req, res) => {
+    if (!Array.isArray(db.siteData.clients)) db.siteData.clients = [];
+    const idx = db.siteData.clients.findIndex((c) => c.id === req.params.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Client not found.' });
+      return;
+    }
+    db.siteData.clients.splice(idx, 1);
+    saveDb();
+    res.json({ ok: true });
+  });
+
   // Protected: Update Content Sections (About, Vision, Mission, HSE, Innovation, etc.)
   app.put('/api/admin/sections', requireAdmin, (req, res) => {
     const b = req.body as Partial<ContentSections>;
@@ -718,6 +784,12 @@ async function startServer() {
       aboutTeamTitleAr: b.aboutTeamTitleAr !== undefined ? cleanString(b.aboutTeamTitleAr, 160) : cur.aboutTeamTitleAr,
       aboutTeamSubtitleEn: b.aboutTeamSubtitleEn !== undefined ? cleanString(b.aboutTeamSubtitleEn, 400) : cur.aboutTeamSubtitleEn,
       aboutTeamSubtitleAr: b.aboutTeamSubtitleAr !== undefined ? cleanString(b.aboutTeamSubtitleAr, 400) : cur.aboutTeamSubtitleAr,
+      clientsBannerEyebrowEn: b.clientsBannerEyebrowEn !== undefined ? cleanString(b.clientsBannerEyebrowEn, 120) : cur.clientsBannerEyebrowEn,
+      clientsBannerEyebrowAr: b.clientsBannerEyebrowAr !== undefined ? cleanString(b.clientsBannerEyebrowAr, 120) : cur.clientsBannerEyebrowAr,
+      clientsBannerTitleEn: b.clientsBannerTitleEn !== undefined ? cleanString(b.clientsBannerTitleEn, 260) : cur.clientsBannerTitleEn,
+      clientsBannerTitleAr: b.clientsBannerTitleAr !== undefined ? cleanString(b.clientsBannerTitleAr, 260) : cur.clientsBannerTitleAr,
+      clientsBannerSubtitleEn: b.clientsBannerSubtitleEn !== undefined ? cleanString(b.clientsBannerSubtitleEn, 500) : cur.clientsBannerSubtitleEn,
+      clientsBannerSubtitleAr: b.clientsBannerSubtitleAr !== undefined ? cleanString(b.clientsBannerSubtitleAr, 500) : cur.clientsBannerSubtitleAr,
     };
     saveDb();
     res.json(db.siteData.sections);

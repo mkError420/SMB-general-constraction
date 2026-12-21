@@ -438,6 +438,72 @@ if (preg_match('#^/api/admin/team/([^/]+)$#', $path, $m)) {
     }
 }
 
+// --- Admin Clients CRUD ---
+if ($path === '/api/admin/clients' && $method === 'POST') {
+    require_admin($pdo, 'clients');
+    $site = load_site_data($pdo);
+    if (!isset($site['clients']) || !is_array($site['clients'])) {
+        $site['clients'] = [];
+    }
+    $b = read_json_body();
+    $nameEn = clean_str($b['nameEn'] ?? '', 160);
+    $nameAr = clean_str($b['nameAr'] ?? '', 160);
+    if ($nameEn === '' && $nameAr === '') {
+        json_response(['error' => 'Client name is required.'], 400);
+    }
+    $nextOrder = count($site['clients']) + 1;
+    $item = [
+        'id' => make_id('cl'),
+        'order' => is_numeric($b['order'] ?? null) ? (int)$b['order'] : $nextOrder,
+        'nameEn' => $nameEn ?: $nameAr,
+        'nameAr' => $nameAr ?: $nameEn,
+        'sectorEn' => clean_str($b['sectorEn'] ?? '', 120),
+        'sectorAr' => clean_str($b['sectorAr'] ?? '', 120),
+        'descriptionEn' => clean_str($b['descriptionEn'] ?? '', 600),
+        'descriptionAr' => clean_str($b['descriptionAr'] ?? '', 600),
+        'logoUrl' => sanitize_safe_url($b['logoUrl'] ?? '', ''),
+        'websiteUrl' => sanitize_safe_url($b['websiteUrl'] ?? '', ''),
+        'active' => is_bool($b['active'] ?? null) ? $b['active'] : true,
+    ];
+    $site['clients'][] = $item;
+    usort($site['clients'], fn($a, $z) => ($a['order'] ?? 0) <=> ($z['order'] ?? 0));
+    save_site_data($pdo, $site);
+    json_response($item, 201);
+}
+
+if (preg_match('#^/api/admin/clients/([^/]+)$#', $path, $m)) {
+    require_admin($pdo, 'clients');
+    $id = urldecode($m[1]);
+    $site = load_site_data($pdo);
+    if (!isset($site['clients']) || !is_array($site['clients'])) {
+        $site['clients'] = [];
+    }
+    $idx = find_index_by_id($site['clients'], $id);
+    if ($idx === -1) {
+        json_response(['error' => 'Client not found.'], 404);
+    }
+    if ($method === 'PUT') {
+        $b = read_json_body();
+        $item = $site['clients'][$idx];
+        if (isset($b['order']) && is_numeric($b['order'])) $item['order'] = (int)$b['order'];
+        foreach (['nameEn' => 160, 'nameAr' => 160, 'sectorEn' => 120, 'sectorAr' => 120, 'descriptionEn' => 600, 'descriptionAr' => 600] as $k => $max) {
+            if (array_key_exists($k, $b)) $item[$k] = clean_str($b[$k], $max);
+        }
+        if (array_key_exists('logoUrl', $b)) $item['logoUrl'] = sanitize_safe_url($b['logoUrl'], '');
+        if (array_key_exists('websiteUrl', $b)) $item['websiteUrl'] = sanitize_safe_url($b['websiteUrl'], '');
+        if (isset($b['active']) && is_bool($b['active'])) $item['active'] = $b['active'];
+        $site['clients'][$idx] = $item;
+        usort($site['clients'], fn($a, $z) => ($a['order'] ?? 0) <=> ($z['order'] ?? 0));
+        save_site_data($pdo, $site);
+        json_response($item);
+    }
+    if ($method === 'DELETE') {
+        array_splice($site['clients'], $idx, 1);
+        save_site_data($pdo, $site);
+        json_response(['ok' => true]);
+    }
+}
+
 // --- Admin Sections ---
 if ($path === '/api/admin/sections' && $method === 'PUT') {
     require_admin($pdo);
@@ -449,7 +515,7 @@ if ($path === '/api/admin/sections' && $method === 'PUT') {
             $cur[$k] = clean_str_array($b[$k], $limit, $max);
         }
     }
-    foreach (['visionEn' => 1200, 'visionAr' => 1200, 'missionEn' => 1200, 'missionAr' => 1200, 'innovationIntroEn' => 1200, 'innovationIntroAr' => 1200, 'solutionsBodyEn' => 1200, 'solutionsBodyAr' => 1200, 'hseHeadlineEn' => 200, 'hseHeadlineAr' => 200, 'hseBodyEn' => 1500, 'hseBodyAr' => 1500, 'conclusionEn' => 1500, 'conclusionAr' => 1500, 'manpowerNoteEn' => 500, 'manpowerNoteAr' => 500, 'aboutBannerEyebrowEn' => 120, 'aboutBannerEyebrowAr' => 120, 'aboutBannerTitleEn' => 260, 'aboutBannerTitleAr' => 260, 'aboutTeamTitleEn' => 160, 'aboutTeamTitleAr' => 160, 'aboutTeamSubtitleEn' => 400, 'aboutTeamSubtitleAr' => 400] as $k => $max) {
+    foreach (['visionEn' => 1200, 'visionAr' => 1200, 'missionEn' => 1200, 'missionAr' => 1200, 'innovationIntroEn' => 1200, 'innovationIntroAr' => 1200, 'solutionsBodyEn' => 1200, 'solutionsBodyAr' => 1200, 'hseHeadlineEn' => 200, 'hseHeadlineAr' => 200, 'hseBodyEn' => 1500, 'hseBodyAr' => 1500, 'conclusionEn' => 1500, 'conclusionAr' => 1500, 'manpowerNoteEn' => 500, 'manpowerNoteAr' => 500, 'aboutBannerEyebrowEn' => 120, 'aboutBannerEyebrowAr' => 120, 'aboutBannerTitleEn' => 260, 'aboutBannerTitleAr' => 260, 'aboutTeamTitleEn' => 160, 'aboutTeamTitleAr' => 160, 'aboutTeamSubtitleEn' => 400, 'aboutTeamSubtitleAr' => 400, 'clientsBannerEyebrowEn' => 120, 'clientsBannerEyebrowAr' => 120, 'clientsBannerTitleEn' => 260, 'clientsBannerTitleAr' => 260, 'clientsBannerSubtitleEn' => 500, 'clientsBannerSubtitleAr' => 500] as $k => $max) {
         if (array_key_exists($k, $b)) {
             $cur[$k] = clean_str($b[$k], $max);
         }
@@ -742,7 +808,7 @@ function ensure_runtime_tables(PDO $pdo): void {
     // Seed default roles
     $seedRoles = [
         ['super_admin', 'Super Admin', 'Full access to all settings, content, inquiries, and user roles.', all_permission_keys(), 1],
-        ['editor', 'Content Editor', 'Manage website pages, services, manpower trades, documents, and team.', ['overview','comingSoon','settings','about','services','manpower','certifications','team','sections'], 0],
+        ['editor', 'Content Editor', 'Manage website pages, services, manpower trades, documents, and team.', ['overview','comingSoon','settings','about','services','manpower','certifications','clients','team','sections'], 0],
         ['manager', 'Inquiries Manager', 'View and respond to customer inquiries and quote requests.', ['overview','inquiries'], 0],
     ];
     $rIns = $pdo->prepare('INSERT IGNORE INTO admin_roles (id, name, description, permissions, is_system) VALUES (:id, :n, :d, :p, :s)');
@@ -767,7 +833,7 @@ function ensure_runtime_tables(PDO $pdo): void {
 }
 
 function all_permission_keys(): array {
-    return ['overview','inquiries','comingSoon','settings','about','services','manpower','certifications','team','sections','roles','security'];
+    return ['overview','inquiries','comingSoon','settings','about','services','manpower','certifications','clients','team','sections','roles','security'];
 }
 
 function clean_permissions($input): array {
@@ -819,6 +885,9 @@ function load_site_data(PDO $pdo): array {
     if ($row && !empty($row['payload'])) {
         $decoded = json_decode((string)$row['payload'], true);
         if (is_array($decoded) && isset($decoded['settings'])) {
+            if (!isset($decoded['clients']) || !is_array($decoded['clients'])) {
+                $decoded['clients'] = [];
+            }
             return $decoded;
         }
     }
