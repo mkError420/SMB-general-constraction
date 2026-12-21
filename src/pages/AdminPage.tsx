@@ -5,7 +5,6 @@ import {
   Inbox,
   LayoutDashboard,
   LogOut,
-  RotateCcw,
   Settings,
   Shield,
   Trash2,
@@ -178,16 +177,6 @@ export function AdminPage() {
       showToast('ok', 'Admin password updated.');
     } catch (err) {
       handleError(err instanceof Error ? err.message : 'Unable to update password.');
-    }
-  };
-
-  const handleResetDefaults = async () => {
-    try {
-      await apiCall('/api/admin/reset-defaults', { method: 'POST' });
-      await refreshSiteData();
-      showToast('ok', 'Restored original SMB prospectus content.');
-    } catch (err) {
-      handleError(err instanceof Error ? err.message : 'Reset failed.');
     }
   };
 
@@ -573,7 +562,7 @@ export function AdminPage() {
 
           {tab === 'security' && (
             <div className="space-y-6 max-w-xl">
-              <h2 className="text-xl font-bold text-[#0B112B]">Security &amp; Data Defaults</h2>
+              <h2 className="text-xl font-bold text-[#0B112B]">Security</h2>
 
               <div className="bg-white border border-[#E2E7F0] rounded-lg p-6 space-y-4">
                 <h3 className="text-sm font-bold text-[#1B3E7A]">Admin Password</h3>
@@ -615,24 +604,6 @@ export function AdminPage() {
                     </button>
                   </>
                 )}
-              </div>
-
-              <div className="bg-white border border-[#E2E7F0] rounded-lg p-6 space-y-3">
-                <h3 className="text-sm font-bold text-[#0B112B]">
-                  Restore Prospectus Defaults
-                </h3>
-                <p className="text-sm text-[#4B5973]">
-                  Resets website text, services, trades, documents, and team back to the original
-                  SMB prospectus content. Admin credentials and submitted inquiries are preserved.
-                </p>
-                <button
-                  type="button"
-                  onClick={handleResetDefaults}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[#0B112B] border border-[#E2E7F0] hover:border-[#0B112B] rounded-md"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                  <span>Restore Defaults</span>
-                </button>
               </div>
             </div>
           )}
