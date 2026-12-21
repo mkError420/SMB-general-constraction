@@ -260,28 +260,58 @@ export function AdminPage() {
   const newInquiriesCount = inquiries.filter((i) => i.status === 'new').length;
   const visibleInquiries = inquiries.filter((i) => inqFilter === 'all' || i.status === inqFilter);
 
-  const allNavItems: { id: AdminTab; label: string; icon: typeof LayoutDashboard; count?: number }[] = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'inquiries', label: 'Inquiries / RFQs', icon: Inbox, count: newInquiriesCount || undefined },
-    { id: 'comingSoon', label: 'Coming Soon', icon: Clock },
-    { id: 'settings', label: 'Settings & Hero', icon: Settings },
-    { id: 'about', label: 'About Page', icon: Building2 },
-    { id: 'services', label: 'Services', icon: Briefcase },
-    { id: 'manpower', label: 'Manpower Trades', icon: Wrench },
-    { id: 'certifications', label: 'Documents & ISO', icon: FileCheck2 },
-    { id: 'clients', label: 'Our Clients', icon: Handshake },
-    { id: 'team', label: 'Key Contacts', icon: Users },
-    { id: 'sections', label: 'Page Content', icon: FileText },
-    { id: 'roles', label: 'Users & Roles', icon: UserCog },
-    { id: 'security', label: 'Security', icon: Shield },
+  type NavEntry = { id: AdminTab; label: string; icon: typeof LayoutDashboard; count?: number };
+  const allNavSections: { title: string; items: NavEntry[] }[] = [
+    {
+      title: 'Dashboard',
+      items: [
+        { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+        { id: 'inquiries', label: 'Inquiries / RFQs', icon: Inbox, count: newInquiriesCount || undefined },
+      ],
+    },
+    {
+      title: 'Pages & Content',
+      items: [
+        { id: 'settings', label: 'Settings & Hero', icon: Settings },
+        { id: 'about', label: 'About Page', icon: Building2 },
+        { id: 'sections', label: 'Page Content', icon: FileText },
+        { id: 'comingSoon', label: 'Coming Soon', icon: Clock },
+      ],
+    },
+    {
+      title: 'Business Catalog',
+      items: [
+        { id: 'services', label: 'Services', icon: Briefcase },
+        { id: 'manpower', label: 'Manpower Trades', icon: Wrench },
+        { id: 'certifications', label: 'Documents & ISO', icon: FileCheck2 },
+        { id: 'clients', label: 'Our Clients', icon: Handshake },
+        { id: 'team', label: 'Key Contacts', icon: Users },
+      ],
+    },
+    {
+      title: 'Administration',
+      items: [
+        { id: 'roles', label: 'Users & Roles', icon: UserCog },
+        { id: 'security', label: 'Security', icon: Shield },
+      ],
+    },
   ];
 
   const allowedPerms = adminAuth.permissions && adminAuth.permissions.length > 0
     ? adminAuth.permissions
     : null;
-  const navItems = allowedPerms
-    ? allNavItems.filter((item) => allowedPerms.includes(item.id))
-    : allNavItems;
+  const navSections = allNavSections
+    .map((sec) => ({
+      ...sec,
+      items: allowedPerms
+        ? sec.items.filter((item) => allowedPerms.includes(item.id))
+        : sec.items,
+    }))
+    .filter((sec) => sec.items.length > 0);
+
+  const activeEntry = allNavSections
+    .flatMap((sec) => sec.items.map((item) => ({ ...item, section: sec.title })))
+    .find((item) => item.id === tab);
 
   return (
     <div className="min-h-screen bg-[#F5F7FA] flex flex-col lg:flex-row" dir="ltr">
@@ -300,33 +330,45 @@ export function AdminPage() {
           </div>
         </div>
 
-        <nav className="p-3 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible flex-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = tab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setTab(item.id)}
-                className={`flex items-center justify-between gap-2.5 px-3 py-2.5 text-sm font-medium rounded-md whitespace-nowrap transition-colors ${
-                  active
-                    ? 'bg-[#1B3E7A] text-white'
-                    : 'text-slate-300 hover:bg-white/5 hover:text-white'
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{item.label}</span>
-                </span>
-                {item.count !== undefined && (
-                  <span className="font-mono-num text-xs font-semibold text-[#EAB308]">
-                    {item.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+        <nav className="p-3 flex lg:flex-col gap-2 lg:gap-4 overflow-x-auto lg:overflow-visible flex-1">
+          {navSections.map((section, secIdx) => (
+            <div
+              key={section.title}
+              className={`flex lg:flex-col gap-1 ${
+                secIdx > 0 ? 'lg:pt-3 lg:border-t lg:border-white/10' : ''
+              }`}
+            >
+              <p className="hidden lg:block px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400/90 select-none">
+                {section.title}
+              </p>
+              {section.items.map((item) => {
+                const Icon = item.icon;
+                const active = tab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setTab(item.id)}
+                    className={`flex items-center justify-between gap-2.5 px-3 py-2 text-sm font-medium rounded-md whitespace-nowrap transition-colors ${
+                      active
+                        ? 'bg-[#1B3E7A] text-white shadow-sm'
+                        : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </span>
+                    {item.count !== undefined && (
+                      <span className="font-mono-num text-xs font-semibold text-[#EAB308]">
+                        {item.count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         <div className="p-3 border-t border-white/10 flex lg:flex-col gap-1">
@@ -354,7 +396,15 @@ export function AdminPage() {
         <header className="bg-white border-b border-[#E2E7F0] px-6 py-4 flex items-center justify-between gap-4">
           <p className="text-sm text-[#4B5973]">
             Admin Dashboard <span aria-hidden="true">/</span>{' '}
-            <span className="font-semibold text-[#0B112B] capitalize">{tab}</span>
+            {activeEntry && (
+              <>
+                <span className="text-[#4B5973]">{activeEntry.section}</span>{' '}
+                <span aria-hidden="true">/</span>{' '}
+              </>
+            )}
+            <span className="font-semibold text-[#0B112B]">
+              {activeEntry?.label ?? tab}
+            </span>
           </p>
           <p className="text-xs text-[#4B5973] font-mono-num">
             Updated {new Date(siteData.updatedAt).toLocaleDateString()}
