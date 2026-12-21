@@ -145,6 +145,16 @@ export interface ContentSections {
   conclusionAr: string;
   manpowerNoteEn: string;
   manpowerNoteAr: string;
+  aboutBannerEyebrowEn?: string;
+  aboutBannerEyebrowAr?: string;
+  aboutBannerTitleEn?: string;
+  aboutBannerTitleAr?: string;
+  aboutBannerImageUrl?: string;
+  aboutShowTeam?: boolean;
+  aboutTeamTitleEn?: string;
+  aboutTeamTitleAr?: string;
+  aboutTeamSubtitleEn?: string;
+  aboutTeamSubtitleAr?: string;
 }
 
 export type InquiryStatus = 'new' | 'in_progress' | 'responded' | 'closed';
@@ -179,6 +189,7 @@ export type AdminPermission =
   | 'inquiries'
   | 'comingSoon'
   | 'settings'
+  | 'about'
   | 'services'
   | 'manpower'
   | 'certifications'

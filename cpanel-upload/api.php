@@ -446,10 +446,16 @@ if ($path === '/api/admin/sections' && $method === 'PUT') {
             $cur[$k] = clean_str_array($b[$k], $limit, $max);
         }
     }
-    foreach (['visionEn' => 1200, 'visionAr' => 1200, 'missionEn' => 1200, 'missionAr' => 1200, 'innovationIntroEn' => 1200, 'innovationIntroAr' => 1200, 'solutionsBodyEn' => 1200, 'solutionsBodyAr' => 1200, 'hseHeadlineEn' => 200, 'hseHeadlineAr' => 200, 'hseBodyEn' => 1500, 'hseBodyAr' => 1500, 'conclusionEn' => 1500, 'conclusionAr' => 1500, 'manpowerNoteEn' => 500, 'manpowerNoteAr' => 500] as $k => $max) {
+    foreach (['visionEn' => 1200, 'visionAr' => 1200, 'missionEn' => 1200, 'missionAr' => 1200, 'innovationIntroEn' => 1200, 'innovationIntroAr' => 1200, 'solutionsBodyEn' => 1200, 'solutionsBodyAr' => 1200, 'hseHeadlineEn' => 200, 'hseHeadlineAr' => 200, 'hseBodyEn' => 1500, 'hseBodyAr' => 1500, 'conclusionEn' => 1500, 'conclusionAr' => 1500, 'manpowerNoteEn' => 500, 'manpowerNoteAr' => 500, 'aboutBannerEyebrowEn' => 120, 'aboutBannerEyebrowAr' => 120, 'aboutBannerTitleEn' => 260, 'aboutBannerTitleAr' => 260, 'aboutTeamTitleEn' => 160, 'aboutTeamTitleAr' => 160, 'aboutTeamSubtitleEn' => 400, 'aboutTeamSubtitleAr' => 400] as $k => $max) {
         if (array_key_exists($k, $b)) {
             $cur[$k] = clean_str($b[$k], $max);
         }
+    }
+    if (array_key_exists('aboutBannerImageUrl', $b)) {
+        $cur['aboutBannerImageUrl'] = sanitize_safe_url($b['aboutBannerImageUrl'], '/assets/smb/about-pumpjack.jpg');
+    }
+    if (array_key_exists('aboutShowTeam', $b)) {
+        $cur['aboutShowTeam'] = (bool)$b['aboutShowTeam'];
     }
     if (isset($b['innovationPillars']) && is_array($b['innovationPillars'])) {
         $cur['innovationPillars'] = clean_pillars($b['innovationPillars'], 8, 'inn');
@@ -733,7 +739,7 @@ function ensure_runtime_tables(PDO $pdo): void {
     // Seed default roles
     $seedRoles = [
         ['super_admin', 'Super Admin', 'Full access to all settings, content, inquiries, and user roles.', all_permission_keys(), 1],
-        ['editor', 'Content Editor', 'Manage website pages, services, manpower trades, documents, and team.', ['overview','comingSoon','settings','services','manpower','certifications','team','sections'], 0],
+        ['editor', 'Content Editor', 'Manage website pages, services, manpower trades, documents, and team.', ['overview','comingSoon','settings','about','services','manpower','certifications','team','sections'], 0],
         ['manager', 'Inquiries Manager', 'View and respond to customer inquiries and quote requests.', ['overview','inquiries'], 0],
     ];
     $rIns = $pdo->prepare('INSERT IGNORE INTO admin_roles (id, name, description, permissions, is_system) VALUES (:id, :n, :d, :p, :s)');
@@ -758,7 +764,7 @@ function ensure_runtime_tables(PDO $pdo): void {
 }
 
 function all_permission_keys(): array {
-    return ['overview','inquiries','comingSoon','settings','services','manpower','certifications','team','sections','roles','security'];
+    return ['overview','inquiries','comingSoon','settings','about','services','manpower','certifications','team','sections','roles','security'];
 }
 
 function clean_permissions($input): array {

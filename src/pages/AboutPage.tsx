@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check, Mail, Phone } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { ImageWithFallback } from '../components/ImageWithFallback';
 
@@ -6,7 +6,26 @@ export function AboutPage() {
   const { siteData, lang, navigate } = useSite();
   if (!siteData) return null;
 
-  const { settings, sections } = siteData;
+  const { settings, sections, team } = siteData;
+
+  const bannerImage = sections.aboutBannerImageUrl || '/assets/smb/about-pumpjack.jpg';
+  const bannerEyebrow =
+    lang === 'ar'
+      ? sections.aboutBannerEyebrowAr || 'عن المؤسسة'
+      : sections.aboutBannerEyebrowEn || 'Company Profile';
+  const bannerTitle =
+    lang === 'ar'
+      ? sections.aboutBannerTitleAr || 'أكثر من عقدين من الخبرة في المقاولات وتوريد القوى العاملة'
+      : sections.aboutBannerTitleEn || 'Two Decades of Dependable Contracting & Workforce Delivery';
+  const showTeam = sections.aboutShowTeam !== false && team.length > 0;
+  const teamTitle =
+    lang === 'ar'
+      ? sections.aboutTeamTitleAr || 'فريق العمل'
+      : sections.aboutTeamTitleEn || 'Our Team';
+  const teamSubtitle =
+    lang === 'ar'
+      ? sections.aboutTeamSubtitleAr || 'كوادر إدارية وتشغيلية متخصصة لخدمة مشاريعكم بكفاءة عالية.'
+      : sections.aboutTeamSubtitleEn || 'Dedicated leadership and coordination professionals supporting your projects across Saudi Arabia.';
 
   const legalRows = [
     {
@@ -65,20 +84,16 @@ export function AboutPage() {
       <section className="relative bg-[#0B112B] text-white overflow-hidden">
         <div className="absolute inset-0 opacity-30">
           <ImageWithFallback
-            src="/assets/smb/about-pumpjack.jpg"
+            src={bannerImage}
             alt={lang === 'ar' ? 'منشأة صناعية ليلية' : 'Industrial pumpjack under night sky'}
             className="w-full h-full object-cover"
           />
         </div>
         <div className="absolute inset-0 bg-gradient-to-r from-[#0B112B] via-[#0B112B]/85 to-[#0B112B]/55" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 space-y-3">
-          <p className="text-xs font-semibold text-[#EAB308]">
-            {lang === 'ar' ? 'عن المؤسسة' : 'Company Profile'}
-          </p>
+          <p className="text-xs font-semibold text-[#EAB308]">{bannerEyebrow}</p>
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight max-w-3xl">
-            {lang === 'ar'
-              ? 'أكثر من عقدين من الخبرة في المقاولات وتوريد القوى العاملة'
-              : 'Two Decades of Dependable Contracting & Workforce Delivery'}
+            {bannerTitle}
           </h1>
           <p className="text-sm sm:text-base text-slate-200 max-w-2xl">
             {lang === 'ar' ? settings.companyNameAr : settings.companyNameEn}
@@ -174,6 +189,72 @@ export function AboutPage() {
           </div>
         </div>
       </section>
+
+      {/* Our Team */}
+      {showTeam && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
+          <div className="max-w-2xl mb-8 space-y-2">
+            <p className="text-xs font-semibold text-[#1B3E7A]">
+              {lang === 'ar' ? 'قيادة المؤسسة' : 'Leadership & Coordination'}
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#0B112B]">{teamTitle}</h2>
+            {teamSubtitle && (
+              <p className="text-sm sm:text-base text-[#4B5973]">{teamSubtitle}</p>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {team.map((member) => {
+              const initials = member.name
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((p) => p[0]?.toUpperCase() ?? '')
+                .join('');
+              return (
+                <div
+                  key={member.id}
+                  className="bg-white border border-[#E2E7F0] rounded-lg p-6 flex flex-col justify-between gap-5 hover:border-[#1B3E7A]/40 transition-colors"
+                >
+                  <div className="space-y-4">
+                    <div className="w-14 h-14 rounded-full bg-[#0B112B] text-[#EAB308] flex items-center justify-center font-bold text-lg tracking-wide">
+                      {initials || 'SM'}
+                    </div>
+                    <div>
+                      <h3 className="text-base font-bold text-[#0B112B]">{member.name}</h3>
+                      <p className="text-xs font-semibold text-[#1B3E7A] mt-0.5">
+                        {lang === 'ar' ? member.roleAr : member.roleEn}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5 pt-3 border-t border-[#E2E7F0] text-xs text-[#4B5973]">
+                    {member.phone && (
+                      <a
+                        href={`tel:${member.phone.replace(/\s+/g, '')}`}
+                        dir="ltr"
+                        className="flex items-center gap-2 hover:text-[#0B112B] transition-colors"
+                      >
+                        <Phone className="w-3.5 h-3.5 text-[#8F6800] shrink-0" />
+                        <span className="font-mono-num truncate">{member.phone}</span>
+                      </a>
+                    )}
+                    {member.email && (
+                      <a
+                        href={`mailto:${member.email}`}
+                        dir="ltr"
+                        className="flex items-center gap-2 hover:text-[#0B112B] transition-colors"
+                      >
+                        <Mail className="w-3.5 h-3.5 text-[#8F6800] shrink-0" />
+                        <span className="truncate">{member.email}</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Official Company Registration Table */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">

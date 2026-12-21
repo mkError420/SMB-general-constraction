@@ -705,6 +705,16 @@ async function startServer() {
       conclusionAr: b.conclusionAr !== undefined ? cleanString(b.conclusionAr, 1500) : cur.conclusionAr,
       manpowerNoteEn: b.manpowerNoteEn !== undefined ? cleanString(b.manpowerNoteEn, 500) : cur.manpowerNoteEn,
       manpowerNoteAr: b.manpowerNoteAr !== undefined ? cleanString(b.manpowerNoteAr, 500) : cur.manpowerNoteAr,
+      aboutBannerEyebrowEn: b.aboutBannerEyebrowEn !== undefined ? cleanString(b.aboutBannerEyebrowEn, 120) : cur.aboutBannerEyebrowEn,
+      aboutBannerEyebrowAr: b.aboutBannerEyebrowAr !== undefined ? cleanString(b.aboutBannerEyebrowAr, 120) : cur.aboutBannerEyebrowAr,
+      aboutBannerTitleEn: b.aboutBannerTitleEn !== undefined ? cleanString(b.aboutBannerTitleEn, 260) : cur.aboutBannerTitleEn,
+      aboutBannerTitleAr: b.aboutBannerTitleAr !== undefined ? cleanString(b.aboutBannerTitleAr, 260) : cur.aboutBannerTitleAr,
+      aboutBannerImageUrl: b.aboutBannerImageUrl !== undefined ? sanitizeSafeUrl(b.aboutBannerImageUrl, '/assets/smb/about-pumpjack.jpg') : cur.aboutBannerImageUrl,
+      aboutShowTeam: typeof b.aboutShowTeam === 'boolean' ? b.aboutShowTeam : cur.aboutShowTeam,
+      aboutTeamTitleEn: b.aboutTeamTitleEn !== undefined ? cleanString(b.aboutTeamTitleEn, 160) : cur.aboutTeamTitleEn,
+      aboutTeamTitleAr: b.aboutTeamTitleAr !== undefined ? cleanString(b.aboutTeamTitleAr, 160) : cur.aboutTeamTitleAr,
+      aboutTeamSubtitleEn: b.aboutTeamSubtitleEn !== undefined ? cleanString(b.aboutTeamSubtitleEn, 400) : cur.aboutTeamSubtitleEn,
+      aboutTeamSubtitleAr: b.aboutTeamSubtitleAr !== undefined ? cleanString(b.aboutTeamSubtitleAr, 400) : cur.aboutTeamSubtitleAr,
     };
     saveDb();
     res.json(db.siteData.sections);

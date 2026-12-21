@@ -15,11 +15,13 @@ import {
   ExternalLink,
   Clock,
   UserCog,
+  Building2,
 } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { AdminAuthGate } from '../components/admin/AdminAuthGate';
 import { ComingSoonEditor } from '../components/admin/ComingSoonEditor';
 import { RolesManager } from '../components/admin/RolesManager';
+import { AboutPageEditor } from '../components/admin/AboutPageEditor';
 import {
   CertificationsEditor,
   ManpowerEditor,
@@ -35,6 +37,7 @@ type AdminTab =
   | 'inquiries'
   | 'comingSoon'
   | 'settings'
+  | 'about'
   | 'services'
   | 'manpower'
   | 'certifications'
@@ -203,6 +206,7 @@ export function AdminPage() {
     { id: 'inquiries', label: 'Inquiries / RFQs', icon: Inbox, count: newInquiriesCount || undefined },
     { id: 'comingSoon', label: 'Coming Soon', icon: Clock },
     { id: 'settings', label: 'Settings & Hero', icon: Settings },
+    { id: 'about', label: 'About Page', icon: Building2 },
     { id: 'services', label: 'Services', icon: Briefcase },
     { id: 'manpower', label: 'Manpower Trades', icon: Wrench },
     { id: 'certifications', label: 'Documents & ISO', icon: FileCheck2 },
@@ -495,6 +499,18 @@ export function AdminPage() {
           {tab === 'settings' && (
             <SettingsEditor
               initial={siteData.settings}
+              apiCall={apiCall}
+              onSaved={handleSaved}
+              onError={handleError}
+            />
+          )}
+
+          {tab === 'about' && (
+            <AboutPageEditor
+              settings={siteData.settings}
+              sections={siteData.sections}
+              teamCount={siteData.team.length}
+              onOpenTeamTab={() => setTab('team')}
               apiCall={apiCall}
               onSaved={handleSaved}
               onError={handleError}
