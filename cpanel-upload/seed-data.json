@@ -1,0 +1,790 @@
+{
+  "updatedAt": "2026-12-21T05:42:20.487Z",
+  "settings": {
+    "companyNameEn": "Suliman Muhammed Saleh Almurays General Cont. Est.",
+    "companyNameAr": "مؤسسة سليمان محمد صالح المريس للمقاولات العامة",
+    "shortNameEn": "SMB Contracting",
+    "shortNameAr": "إس إم بي للمقاولات",
+    "taglineEn": "Fueling the Future, Powering Progress",
+    "taglineAr": "نغذي المستقبل، ونقود التقدم",
+    "establishedYear": "2003",
+    "crNumber": "2512005213",
+    "unifiedNumber": "7012095043",
+    "vatNumber": "300914792100003",
+    "chamberNo": "1070822",
+    "aramcoVendorCode": "10114827",
+    "aramcoRefNo": "0012217",
+    "primaryPhone": "+966 57 972 2886",
+    "secondaryPhone": "+966 53 924 0786",
+    "primaryEmail": "smbsulaimanalmurays@gmail.com",
+    "website": "www.smbarc.com",
+    "addressEn": "Jubail City Center, behind Jubail Mosque, Al Jubail 35514, Kingdom of Saudi Arabia",
+    "addressAr": "وسط مدينة الجبيل، خلف مسجد الجبيل، الجبيل 35514، المملكة العربية السعودية",
+    "poBox": "8450",
+    "heroTitleEn": "Reliable Manpower & Industrial Contracting Across Saudi Arabia",
+    "heroTitleAr": "توريد الأيدي العاملة والمقاولات الصناعية الموثوقة في جميع أنحاء المملكة",
+    "heroSubtitleEn": "Established in 2003 in Al Jubail and registered as a Saudi Aramco approved service provider, delivering skilled workforces, equipment rental, materials, and project logistics.",
+    "heroSubtitleAr": "تأسست عام 2003 في الجبيل ومعتمدة كمورد خدمات لدى أرامكو السعودية، لتوفير الكوادر الفنية المؤهلة، تأجير المعدات، توريد المواد، والنقل اللوجستي للمشاريع.",
+    "heroCtaEn": "Request Quotation",
+    "heroCtaAr": "اطلب عرض سعر",
+    "prospectusUrl": "/assets/aistudio/SMB_prospectus_2e5b6e81.pdf",
+    "ownerNameEn": "Suliman Muhammed Saleh Almurays",
+    "ownerNameAr": "سليمان محمد صالح المريس",
+    "ownerTitleEn": "Owner, SMB General Contracting Est.",
+    "ownerTitleAr": "المالك، مؤسسة إس إم بي للمقاولات العامة",
+    "ownerStatementEn": [
+      "At SMB General Contracting Est., we are guided by a clear mandate: delivering dependable, high-performance manpower solutions that help our clients execute industrial and construction projects with precision, efficiency, and confidence.",
+      "Our organization rests on a carefully selected workforce under our direct sponsorship, giving us full operational control over mobilization, regulatory compliance, and on-site performance standards across the Kingdom of Saudi Arabia.",
+      "We position ourselves not merely as a vendor, but as a long-term partner focused on measurable value, productivity, safety, and meeting critical project milestones with professionalism and integrity.",
+      "Moving forward, we remain committed to expanding our capabilities, applying proven industry practices, and contributing actively to Saudi Arabia’s ongoing industrial development under Vision 2030."
+    ],
+    "ownerStatementAr": [
+      "في مؤسسة سليمان محمد صالح المريس للمقاولات العامة (SMB)، ننطلق من هدف واضح وهو تقديم حلول قوى عاملة موثوقة وعالية الكفاءة تمكّن عملاءنا من تنفيذ مشاريعهم الصناعية والإنشائية بدقة وفعالية وثقة.",
+      "تقوم مؤسستنا على قاعدة متينة من الكوادر المختارة بعناية وتحت كفالتنا المباشرة، مما يمنحنا سيطرة كاملة على سرعة الحشد والالتزام بالأنظمة ومعايير الأداء في مختلف مناطق المملكة العربية السعودية.",
+      "نضع أنفسنا شريكاً موثوقاً وليس مجرد مزود خدمة، مع تركيز دائم على القيمة المضافة والإنتاجية والسلامة والالتزام بالجداول الزمنية الحرجة للمشاريع بأعلى درجات المهنية والنزاهة.",
+      "ومع تطلعنا للمستقبل، نواصل تطوير قدراتنا وتبني أفضل الممارسات العالمية للمساهمة بفاعلية في مسيرة التنمية الصناعية وفق مستهدفات رؤية السعودية 2030."
+    ]
+  },
+  "services": [
+    {
+      "id": "srv-manpower",
+      "order": 1,
+      "code": "01",
+      "titleEn": "Manpower Supply",
+      "titleAr": "توريد الأيدي العاملة",
+      "descriptionEn": "Skilled, semi-skilled, and general workforce supply supporting petrochemical, oil & gas, construction, and plant maintenance operations under direct sponsorship.",
+      "descriptionAr": "توفير الكوادر الماهرة وشبه الماهرة والعامة لدعم مشاريع البتروكيماويات والنفط والغاز والإنشاءات والصيانة تحت كفالتنا المباشرة.",
+      "highlightsEn": [
+        "QA/QC engineers, supervisors & foremen",
+        "Certified welders, fitters & riggers",
+        "Fast mobilization across Saudi Arabia"
+      ],
+      "highlightsAr": [
+        "مهندسو ومفتشو الجودة والمشرفون والمراقبون",
+        "لحامون وفنيو تركيب ومشغلو رفع معتمدون",
+        "حشد سريع في جميع مناطق المملكة"
+      ],
+      "imageUrl": "/assets/smb/hero-refinery.jpg",
+      "active": true
+    },
+    {
+      "id": "srv-equipment",
+      "order": 2,
+      "code": "02",
+      "titleEn": "Equipment Rental",
+      "titleAr": "تأجير المعدات والآليات",
+      "descriptionEn": "Well-maintained industrial machinery, lifting equipment, and site tools tailored for short-term shutdowns and long-term construction contracts.",
+      "descriptionAr": "تأجير الآليات الصناعية ومعدات الرفع وأدوات المواقع بحالة فنية ممتازة لتلبية متطلبات الصيانة الدورية والمشاريع طويلة الأمد.",
+      "highlightsEn": [
+        "Inspected heavy & light machinery",
+        "Flexible daily, monthly & project terms",
+        "Certified operator support available"
+      ],
+      "highlightsAr": [
+        "معدات ثقيلة وخفيفة مفحوصة ومعتمدة",
+        "عقود مرنة يومية وشهرية وبحسب المشروع",
+        "إمكانية توفير مشغلين معتمدين"
+      ],
+      "imageUrl": "/assets/smb/services-offshore.jpg",
+      "active": true
+    },
+    {
+      "id": "srv-materials",
+      "order": 3,
+      "code": "03",
+      "titleEn": "Materials Supply",
+      "titleAr": "توريد المواد الصناعية والإنشائية",
+      "descriptionEn": "Procurement and timely site delivery of quality-verified construction, piping, electrical, and industrial consumable materials across project sites.",
+      "descriptionAr": "شراء وتوريد مواد البناء والأنابيب والكهرباء والمستهلكات الصناعية المعتمدة وتسليمها في الوقت المحدد بمواقع المشاريع.",
+      "highlightsEn": [
+        "ISO 9001 quality-checked procurement",
+        "Industrial & civil material coverage",
+        "Reliable delivery schedules to Jubail & KSA"
+      ],
+      "highlightsAr": [
+        "توريد وفق نظام إدارة الجودة ISO 9001",
+        "تغطية شاملة للمواد الصناعية والمدنية",
+        "التزام دقيق بجداول التسليم في الجبيل والمملكة"
+      ],
+      "imageUrl": "/assets/smb/innovation-engineers.jpg",
+      "active": true
+    },
+    {
+      "id": "srv-transportation",
+      "order": 4,
+      "code": "04",
+      "titleEn": "Transportation Supply",
+      "titleAr": "خدمات النقل واللوجستيات",
+      "descriptionEn": "Safe, compliant logistics and passenger transport for workforce mobilization, material movement, and heavy equipment hauling between job sites.",
+      "descriptionAr": "حلول نقل ولوجستيات آمنة ومنتظمة لنقل القوى العاملة والمواد والمعدات الثقيلة بين مواقع المشاريع المختلفة.",
+      "highlightsEn": [
+        "Bus, light & heavy transport fleet",
+        "Licensed drivers with site safety awareness",
+        "Scheduled shift transfers & cargo runs"
+      ],
+      "highlightsAr": [
+        "أسطول حافلات ومركبات خفيفة وثقيلة",
+        "سائقون مرخصون وملتزمون بمعايير السلامة",
+        "تنظيم رحلات الورديات ونقل البضائع"
+      ],
+      "imageUrl": "/assets/smb/about-pumpjack.jpg",
+      "active": true
+    }
+  ],
+  "manpowerCategories": [
+    {
+      "id": "cat-admin",
+      "order": 1,
+      "titleEn": "Administration & HSE",
+      "titleAr": "الإدارة والسلامة المهنية",
+      "descriptionEn": "Site coordination, documentation, safety supervision, and work permit receivers.",
+      "descriptionAr": "التنسيق الميداني، ضبط الوثائق، الإشراف على السلامة، ومستلمو تصاريح العمل.",
+      "roles": [
+        {
+          "id": "r-doc",
+          "nameEn": "Document Controller",
+          "nameAr": "مراقب وثائق",
+          "available": true
+        },
+        {
+          "id": "r-site-admin",
+          "nameEn": "Site Administrator",
+          "nameAr": "إداري موقع",
+          "available": true
+        },
+        {
+          "id": "r-mat-ctrl",
+          "nameEn": "Material Controller",
+          "nameAr": "مراقب مواد",
+          "available": true
+        },
+        {
+          "id": "r-admin-asst",
+          "nameEn": "Admin Assistant",
+          "nameAr": "مساعد إداري",
+          "available": true
+        },
+        {
+          "id": "r-safety",
+          "nameEn": "Safety Officer",
+          "nameAr": "ضابط سلامة مهنية",
+          "available": true
+        },
+        {
+          "id": "r-wpr",
+          "nameEn": "WPR (Work Permit Receiver)",
+          "nameAr": "مستلم تصاريح عمل (WPR)",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "cat-civil",
+      "order": 2,
+      "titleEn": "Civil Categories",
+      "titleAr": "التخصصات المدنية",
+      "descriptionEn": "Complete civil engineering, structural finishing, masonry, and general site labour.",
+      "descriptionAr": "فرق متكاملة للهندسة المدنية والأعمال الإنشائية والبناء والتشطيبات والعمالة المساعدة.",
+      "roles": [
+        {
+          "id": "r-civ-eng",
+          "nameEn": "Civil Engineer",
+          "nameAr": "مهندس مدني",
+          "available": true
+        },
+        {
+          "id": "r-civ-qa",
+          "nameEn": "Civil QA/QC Inspector",
+          "nameAr": "مفتش جودة مدني (QA/QC)",
+          "available": true
+        },
+        {
+          "id": "r-civ-sup",
+          "nameEn": "Civil Supervisor",
+          "nameAr": "مشرف مدني",
+          "available": true
+        },
+        {
+          "id": "r-civ-for",
+          "nameEn": "Civil Foreman",
+          "nameAr": "مراقب عمال مدني",
+          "available": true
+        },
+        {
+          "id": "r-carp",
+          "nameEn": "Carpenter",
+          "nameAr": "نجار مسلح / ديكور",
+          "available": true
+        },
+        {
+          "id": "r-steel",
+          "nameEn": "Steel Fixer",
+          "nameAr": "حداد تسليح",
+          "available": true
+        },
+        {
+          "id": "r-mason",
+          "nameEn": "Mason (Block / Plaster / Tile)",
+          "nameAr": "بنّاء (بلوك / لياسة / بلاط)",
+          "available": true
+        },
+        {
+          "id": "r-paint",
+          "nameEn": "Painter",
+          "nameAr": "دهّان",
+          "available": true
+        },
+        {
+          "id": "r-helper",
+          "nameEn": "Helper / General Labour",
+          "nameAr": "مساعد / عامل عام",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "cat-instrument",
+      "order": 3,
+      "titleEn": "Instrumentation",
+      "titleAr": "الأجهزة الدقيقة والتحكم",
+      "descriptionEn": "Loop checking, calibration, tube fitting, and control termination specialists.",
+      "descriptionAr": "متخصصون في فحص الدوائر والمعايرة وتركيب الأنابيب الدقيقة وتوصيل أجهزة التحكم.",
+      "roles": [
+        {
+          "id": "r-ins-qa",
+          "nameEn": "Instrument QA/QC",
+          "nameAr": "مفتش جودة أجهزة دقيقة",
+          "available": true
+        },
+        {
+          "id": "r-ins-sup",
+          "nameEn": "Instrument Supervisor",
+          "nameAr": "مشرف أجهزة دقيقة",
+          "available": true
+        },
+        {
+          "id": "r-ins-for",
+          "nameEn": "Instrument Foreman",
+          "nameAr": "مراقب أجهزة دقيقة",
+          "available": true
+        },
+        {
+          "id": "r-ins-tech",
+          "nameEn": "Instrument Technician",
+          "nameAr": "فني أجهزة دقيقة",
+          "available": true
+        },
+        {
+          "id": "r-ins-term",
+          "nameEn": "Instrument Terminator",
+          "nameAr": "فني توصيل أطراف أجهزة دقيقة",
+          "available": true
+        },
+        {
+          "id": "r-ins-tube",
+          "nameEn": "Instrument Tube Fitter (Hook Up)",
+          "nameAr": "فني تركيب أنابيب دقيقة (Hook Up)",
+          "available": true
+        },
+        {
+          "id": "r-ins-cal",
+          "nameEn": "Instrument Calibrator",
+          "nameAr": "فني معايرة أجهزة دقيقة",
+          "available": true
+        },
+        {
+          "id": "r-ins-loop",
+          "nameEn": "Instrument Loop Check",
+          "nameAr": "فني فحص دوائر (Loop Check)",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "cat-mechanical",
+      "order": 4,
+      "titleEn": "Mechanical & Structural",
+      "titleAr": "الميكانيكا والهياكل المعدنية",
+      "descriptionEn": "Static, rotating, and structural steel installation and inspection personnel.",
+      "descriptionAr": "كوادر متخصصة في تركيب وفحص المعدات الميكانيكية والهياكل المعدنية.",
+      "roles": [
+        {
+          "id": "r-mec-qa",
+          "nameEn": "Mechanical QA/QC",
+          "nameAr": "مفتش جودة ميكانيكية",
+          "available": true
+        },
+        {
+          "id": "r-mec-sup",
+          "nameEn": "Mechanical Supervisor",
+          "nameAr": "مشرف ميكانيكي",
+          "available": true
+        },
+        {
+          "id": "r-mec-sor",
+          "nameEn": "Mechanical Soren",
+          "nameAr": "ميكانيكي صيانة (Soren)",
+          "available": true
+        },
+        {
+          "id": "r-mec-fit",
+          "nameEn": "Mechanical Fitter / Helper",
+          "nameAr": "فني تركيب ميكانيكي / مساعد",
+          "available": true
+        },
+        {
+          "id": "r-mec-sqa",
+          "nameEn": "Mechanical Structural QA/QC",
+          "nameAr": "مفتش جودة هياكل ميكانيكية",
+          "available": true
+        },
+        {
+          "id": "r-mec-ssup",
+          "nameEn": "Mechanical Structural SV / Foreman",
+          "nameAr": "مشرف / مراقب هياكل ميكانيكية",
+          "available": true
+        },
+        {
+          "id": "r-mec-sfit",
+          "nameEn": "Mechanical Structure Fitter",
+          "nameAr": "فني تركيب هياكل معدنية",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "cat-piping",
+      "order": 5,
+      "titleEn": "Piping & Fabrication",
+      "titleAr": "الأنابيب والتصنيع المعدني",
+      "descriptionEn": "Industrial piping fabrication, spool erection, pressure vessels, and QA/QC teams.",
+      "descriptionAr": "تصنيع وتركيب شبكات الأنابيب الصناعية والأوعية المضغوطة وفحوصات الجودة.",
+      "roles": [
+        {
+          "id": "r-pip-qa",
+          "nameEn": "Piping QA/QC",
+          "nameAr": "مفتش جودة أنابيب",
+          "available": true
+        },
+        {
+          "id": "r-pip-sup",
+          "nameEn": "Piping Supervisor",
+          "nameAr": "مشرف أنابيب",
+          "available": true
+        },
+        {
+          "id": "r-pip-for",
+          "nameEn": "Piping Foreman",
+          "nameAr": "مراقب أنابيب",
+          "available": true
+        },
+        {
+          "id": "r-pip-fab",
+          "nameEn": "Pipe / Vessel Fabricator",
+          "nameAr": "مصنّع أنابيب وأوعية",
+          "available": true
+        },
+        {
+          "id": "r-pip-fit",
+          "nameEn": "Pipe Fitter",
+          "nameAr": "فني تركيب أنابيب",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "cat-electrical",
+      "order": 6,
+      "titleEn": "Electrical",
+      "titleAr": "الأعمال الكهربائية",
+      "descriptionEn": "High/low voltage electrical installation, cable termination, testing, and inspection.",
+      "descriptionAr": "أعمال التركيبات الكهربائية للجهد العالي والمنخفض وتوصيل الكابلات والاختبارات.",
+      "roles": [
+        {
+          "id": "r-ele-eng",
+          "nameEn": "Electrical Engineer",
+          "nameAr": "مهندس كهربائي",
+          "available": true
+        },
+        {
+          "id": "r-ele-qa",
+          "nameEn": "Electrical QA/QC",
+          "nameAr": "مفتش جودة كهربائية",
+          "available": true
+        },
+        {
+          "id": "r-ele-sup",
+          "nameEn": "Electrical Supervisor / Foreman",
+          "nameAr": "مشرف / مراقب كهربائي",
+          "available": true
+        },
+        {
+          "id": "r-ele-tech",
+          "nameEn": "Electrical Technician",
+          "nameAr": "فني كهرباء",
+          "available": true
+        },
+        {
+          "id": "r-ele-term",
+          "nameEn": "Electrical Terminator",
+          "nameAr": "فني توصيل كابلات كهربائية",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "cat-other",
+      "order": 7,
+      "titleEn": "Specialized Trades & Support",
+      "titleAr": "التخصصات الفنية والمساندة",
+      "descriptionEn": "Certified welders, riggers, operators, scaffolding crews, drivers, and facility support.",
+      "descriptionAr": "لحامون معتمدون، عمال رفع، مشغلو معدات، فرق سقالات، سائقون وخدمات مساندة.",
+      "roles": [
+        {
+          "id": "r-scaf",
+          "nameEn": "Scaffolding (All Types)",
+          "nameAr": "فني سقالات (جميع الأنواع)",
+          "available": true
+        },
+        {
+          "id": "r-grind",
+          "nameEn": "Grinder Man",
+          "nameAr": "عامل تجليخ",
+          "available": true
+        },
+        {
+          "id": "r-plumb",
+          "nameEn": "Plumber",
+          "nameAr": "سباك",
+          "available": true
+        },
+        {
+          "id": "r-mill",
+          "nameEn": "Millwright Fitter / Tech / Foreman / SV",
+          "nameAr": "فني / مشرف معدات دوّارة (Millwright)",
+          "available": true
+        },
+        {
+          "id": "r-duct",
+          "nameEn": "Duct Fitter",
+          "nameAr": "فني تركيب مجاري هواء (Duct)",
+          "available": true
+        },
+        {
+          "id": "r-clad",
+          "nameEn": "Cladder",
+          "nameAr": "فني تكسية عزل (Cladder)",
+          "available": true
+        },
+        {
+          "id": "r-weld",
+          "nameEn": "Welder (3G / 4G / 6G / Multi / SS / CS)",
+          "nameAr": "لحام (3G / 4G / 6G / متعدد / ستانلس / كربون)",
+          "available": true
+        },
+        {
+          "id": "r-rig",
+          "nameEn": "Rigger (Level 1 / 2 / 3)",
+          "nameAr": "فني رفع وتحميل (مستوى 1 / 2 / 3)",
+          "available": true
+        },
+        {
+          "id": "r-crane",
+          "nameEn": "Crane Operator",
+          "nameAr": "مشغل رافعة (كرين)",
+          "available": true
+        },
+        {
+          "id": "r-manlift",
+          "nameEn": "Manlift Operator",
+          "nameAr": "مشغل رافعة أفراد (Manlift)",
+          "available": true
+        },
+        {
+          "id": "r-fw",
+          "nameEn": "Fire Watch",
+          "nameAr": "مراقب حريق",
+          "available": true
+        },
+        {
+          "id": "r-flag",
+          "nameEn": "Flagman",
+          "nameAr": "مراقب حركة (Flagman)",
+          "available": true
+        },
+        {
+          "id": "r-drv",
+          "nameEn": "Driver (Bus / Light / Heavy)",
+          "nameAr": "سائق (حافلة / خفيف / ثقيل)",
+          "available": true
+        },
+        {
+          "id": "r-tea",
+          "nameEn": "Tea Boy",
+          "nameAr": "عامل ضيافة",
+          "available": true
+        },
+        {
+          "id": "r-office",
+          "nameEn": "Office Assistant",
+          "nameAr": "مساعد مكتب",
+          "available": true
+        },
+        {
+          "id": "r-clean",
+          "nameEn": "Cleaner",
+          "nameAr": "عامل نظافة",
+          "available": true
+        },
+        {
+          "id": "r-house",
+          "nameEn": "House Keeping",
+          "nameAr": "خدمات تدبير ونظافة مواقع",
+          "available": true
+        }
+      ]
+    }
+  ],
+  "certifications": [
+    {
+      "id": "cert-aramco",
+      "order": 1,
+      "titleEn": "Saudi Aramco Registration Approval",
+      "titleAr": "خطاب اعتماد التسجيل لدى أرامكو السعودية",
+      "issuerEn": "Saudi Aramco · Supplier Relationship Management",
+      "issuerAr": "أرامكو السعودية · إدارة علاقات الموردين",
+      "certificateNumber": "Vendor Code: 10114827",
+      "issueDate": "12 Feb 2025",
+      "expiryDate": "Active Registration",
+      "scopeEn": "Approved as Service Provider Only under E-Reference No. 0012217 (CR 2512005213).",
+      "scopeAr": "مسجل كمزود خدمات فقط تحت الرقم المرجعي 0012217 (السجل التجاري 2512005213).",
+      "imageUrl": "/assets/smb/cert-aramco.jpg",
+      "category": "aramco"
+    },
+    {
+      "id": "cert-iso-9001",
+      "order": 2,
+      "titleEn": "ISO 9001:2015 Quality Management",
+      "titleAr": "شهادة نظام إدارة الجودة ISO 9001:2015",
+      "issuerEn": "SBS Shaping Success · EGAC / IAF Accredited",
+      "issuerAr": "SBS · اعتماد EGAC و IAF الدولي",
+      "certificateNumber": "SMB-ISO9001-2025-001",
+      "issueDate": "07 Oct 2025",
+      "expiryDate": "07 Oct 2026",
+      "scopeEn": "Manpower Supply & Material Supply Equipment Services (Re-certification: 06 Oct 2028).",
+      "scopeAr": "توريد الأيدي العاملة وتوريد المواد وخدمات المعدات (إعادة الاعتماد: 06 أكتوبر 2028).",
+      "imageUrl": "/assets/smb/cert-iso-9001.jpg",
+      "category": "iso"
+    },
+    {
+      "id": "cert-iso-45001",
+      "order": 3,
+      "titleEn": "ISO 45001:2018 Occupational Health & Safety",
+      "titleAr": "شهادة الصحة والسلامة المهنية ISO 45001:2018",
+      "issuerEn": "SBS Shaping Success · EGAC / IAF Accredited",
+      "issuerAr": "SBS · اعتماد EGAC و IAF الدولي",
+      "certificateNumber": "SMB/OHS/45001/2025",
+      "issueDate": "07 Oct 2025",
+      "expiryDate": "07 Oct 2026",
+      "scopeEn": "Provision of Manpower Supply and Equipment Supply Services (Code 28-35).",
+      "scopeAr": "تقديم خدمات توريد الأيدي العاملة والمعدات (الرمز 28-35).",
+      "imageUrl": "/assets/smb/cert-iso-45001.jpg",
+      "category": "iso"
+    },
+    {
+      "id": "cert-iso-14001",
+      "order": 4,
+      "titleEn": "ISO 14001:2015 Environmental Management",
+      "titleAr": "شهادة الإدارة البيئية ISO 14001:2015",
+      "issuerEn": "SBS Shaping Success · EGAC / IAF Accredited",
+      "issuerAr": "SBS · اعتماد EGAC و IAF الدولي",
+      "certificateNumber": "SMB-ISO14001-2025-001",
+      "issueDate": "07 Oct 2025",
+      "expiryDate": "07 Oct 2026",
+      "scopeEn": "Manpower, material & equipment deployment adhering to environmental stewardship standards.",
+      "scopeAr": "حشد القوى العاملة والمواد والمعدات وفق معايير الحفاظ على البيئة والاستدامة.",
+      "imageUrl": "/assets/smb/cert-iso-14001.jpg",
+      "category": "iso"
+    },
+    {
+      "id": "cert-cr",
+      "order": 5,
+      "titleEn": "Commercial Registration Certificate (CR)",
+      "titleAr": "شهادة السجل التجاري - وزارة التجارة",
+      "issuerEn": "Ministry of Commerce · Kingdom of Saudi Arabia",
+      "issuerAr": "وزارة التجارة · المملكة العربية السعودية",
+      "certificateNumber": "7012095043 / CR 2512005213",
+      "issueDate": "02 Feb 2003",
+      "expiryDate": "Active Status",
+      "scopeEn": "Registered establishment authorized for general contracting and support services.",
+      "scopeAr": "مؤسسة مسجلة ونشطة لمزاولة المقاولات العامة والخدمات المساندة.",
+      "imageUrl": "/assets/smb/cert-cr.jpg",
+      "category": "government"
+    },
+    {
+      "id": "cert-chamber",
+      "order": 6,
+      "titleEn": "Asharqia Chamber Membership Certificate",
+      "titleAr": "شهادة اشتراك غرفة الشرقية",
+      "issuerEn": "Eastern Province Chamber of Commerce (Asharqia)",
+      "issuerAr": "غرفة الشرقية · البوابة الموحدة للغرف السعودية",
+      "certificateNumber": "1070822 (4th Degree)",
+      "issueDate": "27 May 2025",
+      "expiryDate": "06 Jun 2026",
+      "scopeEn": "Active Fourth-Degree Chamber membership (P.O. Box 8450, CR 2512005213).",
+      "scopeAr": "عضوية فعالة من الدرجة الرابعة (صندوق بريد 8450، س.ت 2512005213).",
+      "imageUrl": "/assets/smb/cert-chamber.jpg",
+      "category": "chamber"
+    }
+  ],
+  "team": [
+    {
+      "id": "tm-1",
+      "order": 1,
+      "name": "MD. MAHABUB",
+      "roleEn": "Business Development Manager",
+      "roleAr": "مدير تطوير الأعمال",
+      "phone": "+966 53 546 7806",
+      "email": "info@smbcont.com"
+    },
+    {
+      "id": "tm-2",
+      "order": 2,
+      "name": "BABU KHALASHI",
+      "roleEn": "Business Coordinator",
+      "roleAr": "منسق الأعمال",
+      "phone": "+966 53 924 0786",
+      "email": "babukhalashi@smbcont.com"
+    },
+    {
+      "id": "tm-3",
+      "order": 3,
+      "name": "ARAFAT H. TAMIM",
+      "roleEn": "Marketing Manager",
+      "roleAr": "مدير التسويق",
+      "phone": "+966 57 972 2886",
+      "email": "tamim.hossain561@gmail.com"
+    },
+    {
+      "id": "tm-4",
+      "order": 4,
+      "name": "MD. JOBAER ISLAM",
+      "roleEn": "Admin",
+      "roleAr": "المسؤول الإداري",
+      "phone": "+966 53 924 0786",
+      "email": "smbsulaimanalmurays@gmail.com"
+    }
+  ],
+  "sections": {
+    "aboutEn": [
+      "SMB General Contracting Est., established in 2003 and headquartered in Al Jubail, Kingdom of Saudi Arabia, delivers skilled and unskilled manpower across industrial, oil & gas, petrochemical, and construction sectors. Alongside workforce supply, we provide equipment rental, material procurement, and transportation support.",
+      "With more than two decades of field experience and direct sponsorship over our personnel, we ensure compliant, responsive, and reliable staffing solutions tailored to every project timeline."
+    ],
+    "aboutAr": [
+      "تأسست مؤسسة سليمان محمد صالح المريس للمقاولات العامة (SMB) عام 2003 في مدينة الجبيل بالمملكة العربية السعودية، وتقدم خدمات توريد الأيدي العاملة الماهرة وغير الماهرة لقطاعات الصناعة والنفط والغاز والبتروكيماويات والإنشاءات، إلى جانب تأجير المعدات وتوريد المواد والنقل.",
+      "بخبرة تمتد لأكثر من عقدين وكفالة مباشرة لجميع كوادرنا، نضمن لعملائنا استجابة سريعة والتزاماً كاملاً بالأنظمة وجودة تنفيذ تواكب جداول المشاريع."
+    ],
+    "visionEn": "To be the leading manpower and industrial support supplier in the region, empowering businesses with skilled professionals who drive operational success, innovation, and sustainable growth.",
+    "visionAr": "أن نكون المزود الرائد للقوى العاملة والخدمات الصناعية المساندة في المنطقة، وتمكين الشركات بالكوادر المؤهلة التي تدفع عجلة النجاح والابتكار والنمو المستدام.",
+    "missionEn": "To provide businesses with reliable, experienced, and safety-trained workers tailored to every project demand—building enduring partnerships grounded in trust, professionalism, and mutual growth.",
+    "missionAr": "توفير كوادر موثوقة وذات خبرة ومدربة على السلامة تلبي متطلبات كل مشروع، وبناء شراكات طويلة الأمد قائمة على الثقة والاحترافية والنمو المشترك.",
+    "whyChooseUsEn": [
+      "Over 20 years of experienced and reliable service",
+      "Qualified, screened, and ready-to-deploy workforce",
+      "Rapid mobilization across the Kingdom of Saudi Arabia",
+      "Flexible short-term and long-term project support",
+      "Strict adherence to quality and HSE safety standards"
+    ],
+    "whyChooseUsAr": [
+      "خبرة تزيد عن 20 عاماً في الخدمات الصناعية والموثوقة",
+      "قوى عاملة مؤهلة ومفحوصة وجاهزة للانتشار الفوري",
+      "حشد سريع في جميع مناطق المملكة العربية السعودية",
+      "دعم مرن للمشاريع قصيرة وطويلة الأمد",
+      "التزام صارم بمعايير الجودة والصحة والسلامة المهنية"
+    ],
+    "strengthsEn": [
+      "100+ Skilled Workforce Ready",
+      "Fast Mobilization Across KSA",
+      "Industrial & Construction Experience",
+      "Competitive Project Pricing",
+      "Zero-Compromise Safety Culture"
+    ],
+    "strengthsAr": [
+      "أكثر من 100 عامل ماهر جاهز للعمل",
+      "سرعة في الحشد والتنفيذ داخل المملكة",
+      "خبرة واسعة في المشاريع الصناعية والإنشائية",
+      "أسعار تنافسية وشفافة للمشاريع",
+      "ثقافة سلامة مهنية بدون تنازلات"
+    ],
+    "innovationIntroEn": "SMB invests continuously in workforce training, digital site coordination, and modern best practices so our teams remain aligned with evolving industrial and energy-sector standards across Saudi Arabia.",
+    "innovationIntroAr": "تستثمر مؤسستنا بشكل مستمر في تدريب الكوادر والتنسيق الميداني الحديث وأفضل الممارسات الصناعية لمواكبة متطلبات قطاع الطاقة والصناعة المتنامية في المملكة.",
+    "innovationPillars": [
+      {
+        "id": "inn-1",
+        "titleEn": "Pioneering Technology & Solutions",
+        "titleAr": "تقنيات وحلول رائدة",
+        "bodyEn": "Adopting practical planning tools and modern workflows that raise on-site efficiency and accountability.",
+        "bodyAr": "تبني أدوات تخطيط عملية وأنظمة عمل حديثة تعزز الكفاءة الميدانية والانضباط."
+      },
+      {
+        "id": "inn-2",
+        "titleEn": "Safety & Operational Excellence",
+        "titleAr": "السلامة والتميز التشغيلي",
+        "bodyEn": "Embedding ISO-aligned procedures and daily risk controls across every field deployment.",
+        "bodyAr": "تطبيق إجراءات متوافقة مع معايير الأيزو وضوابط إدارة المخاطر اليومية في كل موقع عمل."
+      },
+      {
+        "id": "inn-3",
+        "titleEn": "Sustainable Environmental Practices",
+        "titleAr": "الممارسات البيئية المستدامة",
+        "bodyEn": "Minimizing waste, emissions, and site environmental impact in line with ISO 14001:2015.",
+        "bodyAr": "تقليل النفايات والانبعاثات والأثر البيئي بالمواقع بما يتوافق مع ISO 14001:2015."
+      },
+      {
+        "id": "inn-4",
+        "titleEn": "Strategic Partnerships",
+        "titleAr": "الشراكات الاستراتيجية",
+        "bodyEn": "Working side by side with EPC contractors and industrial operators to hit shared milestones.",
+        "bodyAr": "التعاون الوثيق مع شركات المقاولات الكبرى والمصانع لتحقيق الأهداف المشتركة."
+      }
+    ],
+    "solutionsBodyEn": "We deliver tailored temporary and permanent staffing programs alongside equipment and logistics support—helping industrial operators improve uptime, reduce downtime, and finish projects on schedule and within budget.",
+    "solutionsBodyAr": "نقدم برامج توظيف وتوريد قوى عاملة مؤقتة ودائمة مصممة حسب احتياج كل منشأة، مدعومة بالمعدات واللوجستيات لتقليل فترات التوقف وإنهاء المشاريع في وقتها وضمن الميزانية.",
+    "solutionsHighlights": [
+      {
+        "id": "sol-1",
+        "titleEn": "Experienced Industry Leadership",
+        "titleAr": "قيادة ذات خبرة قطاعية عميقة",
+        "bodyEn": "Our operations and supervision team understands petrochemical shutdowns, plant turnarounds, and heavy civil scopes.",
+        "bodyAr": "يمتلك فريق العمليات والإشراف لدينا فهماً دقيقاً لصيانة المصانع وعمليات التوقف والمشاريع المدنية الكبرى."
+      },
+      {
+        "id": "sol-2",
+        "titleEn": "Market Adaptability & Reach",
+        "titleAr": "مرونة عالية وانتشار واسع",
+        "bodyEn": "Broad sourcing channels and flexible contracting let us scale teams rapidly as project scopes expand.",
+        "bodyAr": "قنوات استقطاب واسعة وعقود مرنة تتيح لنا زيادة حجم الفرق بسرعة مع توسع نطاق العمل."
+      }
+    ],
+    "hseHeadlineEn": "Health, Safety & Environmental Commitment",
+    "hseHeadlineAr": "الالتزام بالصحة والسلامة والبيئة",
+    "hseBodyEn": "Safety around every worker is foundational to how SMB operates. Guided by ISO 45001:2018 and ISO 14001:2015, we protect our workforce, client assets, surrounding communities, and the environment through proactive hazard prevention.",
+    "hseBodyAr": "تمثل السلامة حول كل عامل ركيزة أساسية في عملنا. وانطلاقاً من معايير ISO 45001:2018 و ISO 14001:2015، نحمي كوادرنا وأصول عملائنا والمجتمع والبيئة عبر إجراءات استباقية للوقاية من المخاطر.",
+    "hsePointsEn": [
+      "Mandatory PPE compliance across every job site",
+      "Toolbox talks & site safety officer oversight",
+      "Waste minimization & pollution control measures",
+      "Emergency preparedness & incident-free culture"
+    ],
+    "hsePointsAr": [
+      "الالتزام الإلزامي بمعدات الوقاية الشخصية في كافة المواقع",
+      "اجتماعات سلامة يومية وإشراف ضباط سلامة معتمدين",
+      "تقليل النفايات وتطبيق ضوابط منع التلوث البيئي",
+      "جاهزية الطوارئ وترسيخ ثقافة العمل بلا حوادث"
+    ],
+    "conclusionEn": "Located in Al Jubail with over two decades of proven service, SMB General Contracting Est. stands ready as your trusted partner for skilled manpower, equipment rental, materials supply, and project logistics across the Kingdom of Saudi Arabia.",
+    "conclusionAr": "من مقرنا في مدينة الجبيل وبخبرة تمتد لأكثر من عقدين، تواصل مؤسسة سليمان محمد صالح المريس للمقاولات العامة (SMB) التزامها كشريك موثوق لتوريد الأيدي العاملة والمعدات والمواد واللوجستيات في جميع أنحاء المملكة.",
+    "manpowerNoteEn": "We can also source and mobilize specialized trades beyond the listed categories according to your exact project specifications.",
+    "manpowerNoteAr": "يمكننا أيضاً توفير وحشد تخصصات إضافية خارج القوائم أعلاه وفق المواصفات والمتطلبات الدقيقة لمشروعكم."
+  }
+}

@@ -1,0 +1,70 @@
+import { SiteProvider, useSite } from './context/SiteContext';
+import { Navbar } from './components/Navbar';
+import { Footer } from './components/Footer';
+import { QuoteModal } from './components/QuoteModal';
+import { HomePage } from './pages/HomePage';
+import { AboutPage } from './pages/AboutPage';
+import { ServicesPage } from './pages/ServicesPage';
+import { ManpowerPage } from './pages/ManpowerPage';
+import { CertificationsPage } from './pages/CertificationsPage';
+import { ContactPage } from './pages/ContactPage';
+import { AdminPage } from './pages/AdminPage';
+
+function AppShell() {
+  const { route, loading, error, refreshSiteData, lang } = useSite();
+
+  if (route === 'admin') {
+    return <AdminPage />;
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F5F7FA] text-[#121B33]">
+      <Navbar />
+      <main className="flex-1">
+        {loading ? (
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 space-y-6">
+            <div className="h-10 w-72 bg-[#E2E7F0] rounded animate-pulse" />
+            <div className="h-5 w-full max-w-xl bg-[#E2E7F0] rounded animate-pulse" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+              <div className="h-64 bg-[#E2E7F0] rounded-lg animate-pulse" />
+              <div className="h-64 bg-[#E2E7F0] rounded-lg animate-pulse" />
+            </div>
+          </div>
+        ) : error ? (
+          <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
+            <h1 className="text-xl font-bold text-[#0B112B]">
+              {lang === 'ar' ? 'تعذر تحميل البيانات' : 'Unable to Load Content'}
+            </h1>
+            <p className="text-sm text-[#4B5973]">{error}</p>
+            <button
+              type="button"
+              onClick={refreshSiteData}
+              className="px-5 py-2.5 text-sm font-semibold text-[#0B112B] bg-[#EAB308] hover:bg-[#D49F06] rounded-md"
+            >
+              {lang === 'ar' ? 'إعادة المحاولة' : 'Try Again'}
+            </button>
+          </div>
+        ) : (
+          <>
+            {route === 'home' && <HomePage />}
+            {route === 'about' && <AboutPage />}
+            {route === 'services' && <ServicesPage />}
+            {route === 'manpower' && <ManpowerPage />}
+            {route === 'certifications' && <CertificationsPage />}
+            {route === 'contact' && <ContactPage />}
+          </>
+        )}
+      </main>
+      <Footer />
+      <QuoteModal />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <SiteProvider>
+      <AppShell />
+    </SiteProvider>
+  );
+}

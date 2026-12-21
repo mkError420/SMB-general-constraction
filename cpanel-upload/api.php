@@ -1,0 +1,705 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/config.php';
+
+$method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+$requestUri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$path = preg_replace('#/+#', '/', $requestUri);
+
+// Allow overriding path via ?_route=... (fallback for certain Apache configs)
+if (isset($_GET['_route']) && is_string($_GET['_route']) && $_GET['_route'] !== '') {
+    $path = '/api/' . ltrim($_GET['_route'], '/');
+}
+
+// Strip trailing slash except root
+if ($path !== '/' && str_ends_with($path, '/')) {
+    $path = rtrim($path, '/');
+}
+
+$pdo = get_pdo();
+ensure_runtime_tables($pdo);
+
+// Backward-compatible ?resource=... mode if called directly as /api.php?resource=site
+if (($path === '/api.php' || str_ends_with($path, '/api.php')) && isset($_GET['resource'])) {
+    $resource = (string)$_GET['resource'];
+    if ($resource === 'site' && $method === 'GET') {
+        json_response(load_site_data($pdo));
+    }
+    if ($resource === 'inquiries' && $method === 'POST') {
+        handle_create_inquiry($pdo);
+    }
+    if ($resource === 'login' && $method === 'POST') {
+        handle_admin_login($pdo);
+    }
+    if ($resource === 'inquiries' && $method === 'GET') {
+        require_admin($pdo);
+        json_response(['items' => load_inquiries($pdo)]);
+    }
+}
+
+// --- Public routes ---
+if ($path === '/api/site' && $method === 'GET') {
+    json_response(load_site_data($pdo));
+}
+
+if ($path === '/api/inquiries' && $method === 'POST') {
+    handle_create_inquiry($pdo);
+}
+
+// --- Admin Auth routes ---
+if ($path === '/api/admin/status' && $method === 'GET') {
+    $session = get_active_session($pdo);
+    json_response([
+        'setupRequired' => false,
+        'authenticated' => $session !== null,
+        'envManaged' => false,
+        'username' => $session['username'] ?? null,
+    ]);
+}
+
+if ($path === '/api/admin/setup' && $method === 'POST') {
+    json_response(['error' => 'Admin account creation is disabled.'], 403);
+}
+
+if ($path === '/api/admin/login' && $method === 'POST') {
+    handle_admin_login($pdo);
+}
+
+if ($path === '/api/admin/logout' && $method === 'POST') {
+    $token = get_bearer_token();
+    if ($token !== null) {
+        $stmt = $pdo->prepare('DELETE FROM admin_sessions WHERE token = :t');
+        $stmt->execute([':t' => $token]);
+    }
+    json_response(['ok' => true]);
+}
+
+if ($path === '/api/admin/password' && $method === 'PUT') {
+    $session = require_admin($pdo);
+    $body = read_json_body();
+    $currentPassword = is_string($body['currentPassword'] ?? null) ? $body['currentPassword'] : '';
+    $newPassword = is_string($body['newPassword'] ?? null) ? $body['newPassword'] : '';
+    if (strlen($newPassword) < 8) {
+        json_response(['error' => 'New password must be at least 8 characters long.'], 400);
+    }
+    $stmt = $pdo->prepare('SELECT id, password_hash FROM admin_users WHERE username = :u LIMIT 1');
+    $stmt->execute([':u' => $session['username']]);
+    $user = $stmt->fetch();
+    if (!$user || !password_verify($currentPassword, $user['password_hash'])) {
+        json_response(['error' => 'Current password is incorrect.'], 401);
+    }
+    $hash = password_hash($newPassword, PASSWORD_DEFAULT);
+    $upd = $pdo->prepare('UPDATE admin_users SET password_hash = :p WHERE id = :id');
+    $upd->execute([':p' => $hash, ':id' => $user['id']]);
+    json_response(['ok' => true]);
+}
+
+// --- Admin Inquiries ---
+if ($path === '/api/admin/inquiries' && $method === 'GET') {
+    require_admin($pdo);
+    json_response(load_inquiries($pdo));
+}
+
+if (preg_match('#^/api/admin/inquiries/([^/]+)$#', $path, $m)) {
+    require_admin($pdo);
+    $id = urldecode($m[1]);
+    if ($method === 'PATCH') {
+        $body = read_json_body();
+        $stmt = $pdo->prepare('SELECT * FROM inquiries WHERE ref_code = :id LIMIT 1');
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch();
+        if (!$row) {
+            json_response(['error' => 'Inquiry not found.'], 404);
+        }
+        $allowed = ['new', 'in_progress', 'responded', 'closed'];
+        $status = (is_string($body['status'] ?? null) && in_array($body['status'], $allowed, true))
+            ? $body['status']
+            : $row['status'];
+        $note = array_key_exists('adminNote', $body) && is_string($body['adminNote'])
+            ? clean_str($body['adminNote'], 2000)
+            : (string)($row['admin_note'] ?? '');
+
+        $upd = $pdo->prepare('UPDATE inquiries SET status = :s, admin_note = :n WHERE ref_code = :id');
+        $upd->execute([':s' => $status, ':n' => $note, ':id' => $id]);
+
+        $row['status'] = $status;
+        $row['admin_note'] = $note;
+        json_response(map_inquiry_row($row));
+    }
+    if ($method === 'DELETE') {
+        $stmt = $pdo->prepare('DELETE FROM inquiries WHERE ref_code = :id');
+        $stmt->execute([':id' => $id]);
+        if ($stmt->rowCount() === 0) {
+            json_response(['error' => 'Inquiry not found.'], 404);
+        }
+        json_response(['ok' => true]);
+    }
+}
+
+// --- Admin Settings ---
+if ($path === '/api/admin/settings' && $method === 'PUT') {
+    require_admin($pdo);
+    $site = load_site_data($pdo);
+    $b = read_json_body();
+    $cur = $site['settings'];
+    $strFields = [
+        'companyNameEn' => 240, 'companyNameAr' => 240, 'shortNameEn' => 80, 'shortNameAr' => 80,
+        'taglineEn' => 200, 'taglineAr' => 200, 'establishedYear' => 12, 'crNumber' => 60,
+        'unifiedNumber' => 60, 'vatNumber' => 60, 'chamberNo' => 60, 'aramcoVendorCode' => 60,
+        'aramcoRefNo' => 60, 'primaryPhone' => 60, 'secondaryPhone' => 60, 'primaryEmail' => 160,
+        'website' => 160, 'addressEn' => 300, 'addressAr' => 300, 'poBox' => 40,
+        'heroTitleEn' => 220, 'heroTitleAr' => 220, 'heroSubtitleEn' => 600, 'heroSubtitleAr' => 600,
+        'heroCtaEn' => 60, 'heroCtaAr' => 60, 'ownerNameEn' => 160, 'ownerNameAr' => 160,
+        'ownerTitleEn' => 160, 'ownerTitleAr' => 160,
+    ];
+    foreach ($strFields as $key => $max) {
+        if (array_key_exists($key, $b)) {
+            $cur[$key] = clean_str($b[$key], $max);
+        }
+    }
+    if (array_key_exists('prospectusUrl', $b)) {
+        $cur['prospectusUrl'] = sanitize_safe_url($b['prospectusUrl'], $cur['prospectusUrl'] ?? '');
+    }
+    if (isset($b['ownerStatementEn']) && is_array($b['ownerStatementEn'])) {
+        $cur['ownerStatementEn'] = clean_str_array($b['ownerStatementEn'], 12, 1500);
+    }
+    if (isset($b['ownerStatementAr']) && is_array($b['ownerStatementAr'])) {
+        $cur['ownerStatementAr'] = clean_str_array($b['ownerStatementAr'], 12, 1500);
+    }
+    $site['settings'] = $cur;
+    save_site_data($pdo, $site);
+    json_response($site['settings']);
+}
+
+// --- Admin Services ---
+if ($path === '/api/admin/services' && $method === 'POST') {
+    require_admin($pdo);
+    $site = load_site_data($pdo);
+    $b = read_json_body();
+    $titleEn = clean_str($b['titleEn'] ?? '', 160);
+    $titleAr = clean_str($b['titleAr'] ?? '', 160);
+    if ($titleEn === '' && $titleAr === '') {
+        json_response(['error' => 'Service title is required.'], 400);
+    }
+    $nextOrder = count($site['services']) + 1;
+    $item = [
+        'id' => make_id('srv'),
+        'order' => is_numeric($b['order'] ?? null) ? (int)$b['order'] : $nextOrder,
+        'code' => clean_str($b['code'] ?? '', 10) ?: str_pad((string)$nextOrder, 2, '0', STR_PAD_LEFT),
+        'titleEn' => $titleEn ?: $titleAr,
+        'titleAr' => $titleAr ?: $titleEn,
+        'descriptionEn' => clean_str($b['descriptionEn'] ?? '', 1200),
+        'descriptionAr' => clean_str($b['descriptionAr'] ?? '', 1200),
+        'highlightsEn' => clean_str_array($b['highlightsEn'] ?? [], 10, 240),
+        'highlightsAr' => clean_str_array($b['highlightsAr'] ?? [], 10, 240),
+        'imageUrl' => sanitize_safe_url($b['imageUrl'] ?? '', '/assets/smb/services-offshore.jpg'),
+        'active' => is_bool($b['active'] ?? null) ? $b['active'] : true,
+    ];
+    $site['services'][] = $item;
+    usort($site['services'], fn($a, $z) => ($a['order'] ?? 0) <=> ($z['order'] ?? 0));
+    save_site_data($pdo, $site);
+    json_response($item, 201);
+}
+
+if (preg_match('#^/api/admin/services/([^/]+)$#', $path, $m)) {
+    require_admin($pdo);
+    $id = urldecode($m[1]);
+    $site = load_site_data($pdo);
+    $idx = find_index_by_id($site['services'], $id);
+    if ($idx === -1) {
+        json_response(['error' => 'Service not found.'], 404);
+    }
+    if ($method === 'PUT') {
+        $b = read_json_body();
+        $item = $site['services'][$idx];
+        if (isset($b['order']) && is_numeric($b['order'])) $item['order'] = (int)$b['order'];
+        if (array_key_exists('code', $b)) $item['code'] = clean_str($b['code'], 10) ?: $item['code'];
+        if (array_key_exists('titleEn', $b)) $item['titleEn'] = clean_str($b['titleEn'], 160);
+        if (array_key_exists('titleAr', $b)) $item['titleAr'] = clean_str($b['titleAr'], 160);
+        if (array_key_exists('descriptionEn', $b)) $item['descriptionEn'] = clean_str($b['descriptionEn'], 1200);
+        if (array_key_exists('descriptionAr', $b)) $item['descriptionAr'] = clean_str($b['descriptionAr'], 1200);
+        if (isset($b['highlightsEn']) && is_array($b['highlightsEn'])) $item['highlightsEn'] = clean_str_array($b['highlightsEn'], 10, 240);
+        if (isset($b['highlightsAr']) && is_array($b['highlightsAr'])) $item['highlightsAr'] = clean_str_array($b['highlightsAr'], 10, 240);
+        if (array_key_exists('imageUrl', $b)) $item['imageUrl'] = sanitize_safe_url($b['imageUrl'], $item['imageUrl']);
+        if (isset($b['active']) && is_bool($b['active'])) $item['active'] = $b['active'];
+        $site['services'][$idx] = $item;
+        usort($site['services'], fn($a, $z) => ($a['order'] ?? 0) <=> ($z['order'] ?? 0));
+        save_site_data($pdo, $site);
+        json_response($item);
+    }
+    if ($method === 'DELETE') {
+        array_splice($site['services'], $idx, 1);
+        save_site_data($pdo, $site);
+        json_response(['ok' => true]);
+    }
+}
+
+// --- Admin Manpower Categories ---
+if ($path === '/api/admin/manpower/categories' && $method === 'POST') {
+    require_admin($pdo);
+    $site = load_site_data($pdo);
+    $b = read_json_body();
+    $titleEn = clean_str($b['titleEn'] ?? '', 140);
+    $titleAr = clean_str($b['titleAr'] ?? '', 140);
+    if ($titleEn === '' && $titleAr === '') {
+        json_response(['error' => 'Category title is required.'], 400);
+    }
+    $cat = [
+        'id' => make_id('cat'),
+        'order' => count($site['manpowerCategories']) + 1,
+        'titleEn' => $titleEn ?: $titleAr,
+        'titleAr' => $titleAr ?: $titleEn,
+        'descriptionEn' => clean_str($b['descriptionEn'] ?? '', 400),
+        'descriptionAr' => clean_str($b['descriptionAr'] ?? '', 400),
+        'roles' => [],
+    ];
+    $site['manpowerCategories'][] = $cat;
+    save_site_data($pdo, $site);
+    json_response($cat, 201);
+}
+
+if (preg_match('#^/api/admin/manpower/categories/([^/]+)$#', $path, $m)) {
+    require_admin($pdo);
+    $id = urldecode($m[1]);
+    $site = load_site_data($pdo);
+    $idx = find_index_by_id($site['manpowerCategories'], $id);
+    if ($idx === -1) {
+        json_response(['error' => 'Category not found.'], 404);
+    }
+    if ($method === 'PUT') {
+        $b = read_json_body();
+        $cat = $site['manpowerCategories'][$idx];
+        if (array_key_exists('titleEn', $b)) $cat['titleEn'] = clean_str($b['titleEn'], 140);
+        if (array_key_exists('titleAr', $b)) $cat['titleAr'] = clean_str($b['titleAr'], 140);
+        if (array_key_exists('descriptionEn', $b)) $cat['descriptionEn'] = clean_str($b['descriptionEn'], 400);
+        if (array_key_exists('descriptionAr', $b)) $cat['descriptionAr'] = clean_str($b['descriptionAr'], 400);
+        if (isset($b['roles']) && is_array($b['roles'])) {
+            $roles = [];
+            foreach ($b['roles'] as $r) {
+                if (!is_array($r)) continue;
+                $nameEn = clean_str($r['nameEn'] ?? '', 180);
+                $nameAr = clean_str($r['nameAr'] ?? '', 180);
+                if ($nameEn === '' && $nameAr === '') continue;
+                $roles[] = [
+                    'id' => clean_str($r['id'] ?? '', 60) ?: make_id('role'),
+                    'nameEn' => $nameEn,
+                    'nameAr' => $nameAr,
+                    'available' => is_bool($r['available'] ?? null) ? $r['available'] : true,
+                ];
+            }
+            $cat['roles'] = $roles;
+        }
+        $site['manpowerCategories'][$idx] = $cat;
+        save_site_data($pdo, $site);
+        json_response($cat);
+    }
+    if ($method === 'DELETE') {
+        array_splice($site['manpowerCategories'], $idx, 1);
+        save_site_data($pdo, $site);
+        json_response(['ok' => true]);
+    }
+}
+
+// --- Admin Certifications ---
+if ($path === '/api/admin/certifications' && $method === 'POST') {
+    require_admin($pdo);
+    $site = load_site_data($pdo);
+    $b = read_json_body();
+    $titleEn = clean_str($b['titleEn'] ?? '', 200);
+    $titleAr = clean_str($b['titleAr'] ?? '', 200);
+    if ($titleEn === '' && $titleAr === '') {
+        json_response(['error' => 'Certificate title is required.'], 400);
+    }
+    $allowedCats = ['government', 'aramco', 'iso', 'chamber'];
+    $category = in_array($b['category'] ?? '', $allowedCats, true) ? $b['category'] : 'iso';
+    $cert = [
+        'id' => make_id('cert'),
+        'order' => count($site['certifications']) + 1,
+        'titleEn' => $titleEn ?: $titleAr,
+        'titleAr' => $titleAr ?: $titleEn,
+        'issuerEn' => clean_str($b['issuerEn'] ?? '', 200),
+        'issuerAr' => clean_str($b['issuerAr'] ?? '', 200),
+        'certificateNumber' => clean_str($b['certificateNumber'] ?? '', 100),
+        'issueDate' => clean_str($b['issueDate'] ?? '', 60),
+        'expiryDate' => clean_str($b['expiryDate'] ?? '', 60),
+        'scopeEn' => clean_str($b['scopeEn'] ?? '', 600),
+        'scopeAr' => clean_str($b['scopeAr'] ?? '', 600),
+        'imageUrl' => sanitize_safe_url($b['imageUrl'] ?? '', '/assets/smb/cert-iso-9001.jpg'),
+        'category' => $category,
+    ];
+    $site['certifications'][] = $cert;
+    save_site_data($pdo, $site);
+    json_response($cert, 201);
+}
+
+if (preg_match('#^/api/admin/certifications/([^/]+)$#', $path, $m)) {
+    require_admin($pdo);
+    $id = urldecode($m[1]);
+    $site = load_site_data($pdo);
+    $idx = find_index_by_id($site['certifications'], $id);
+    if ($idx === -1) {
+        json_response(['error' => 'Certificate not found.'], 404);
+    }
+    if ($method === 'PUT') {
+        $b = read_json_body();
+        $cert = $site['certifications'][$idx];
+        $allowedCats = ['government', 'aramco', 'iso', 'chamber'];
+        foreach ([
+            'titleEn' => 200, 'titleAr' => 200, 'issuerEn' => 200, 'issuerAr' => 200,
+            'certificateNumber' => 100, 'issueDate' => 60, 'expiryDate' => 60,
+            'scopeEn' => 600, 'scopeAr' => 600,
+        ] as $k => $max) {
+            if (array_key_exists($k, $b)) $cert[$k] = clean_str($b[$k], $max);
+        }
+        if (array_key_exists('imageUrl', $b)) $cert['imageUrl'] = sanitize_safe_url($b['imageUrl'], $cert['imageUrl']);
+        if (isset($b['category']) && in_array($b['category'], $allowedCats, true)) $cert['category'] = $b['category'];
+        $site['certifications'][$idx] = $cert;
+        save_site_data($pdo, $site);
+        json_response($cert);
+    }
+    if ($method === 'DELETE') {
+        array_splice($site['certifications'], $idx, 1);
+        save_site_data($pdo, $site);
+        json_response(['ok' => true]);
+    }
+}
+
+// --- Admin Team ---
+if ($path === '/api/admin/team' && $method === 'POST') {
+    require_admin($pdo);
+    $site = load_site_data($pdo);
+    $b = read_json_body();
+    $name = clean_str($b['name'] ?? '', 140);
+    if ($name === '') {
+        json_response(['error' => 'Contact name is required.'], 400);
+    }
+    $member = [
+        'id' => make_id('tm'),
+        'order' => count($site['team']) + 1,
+        'name' => $name,
+        'roleEn' => clean_str($b['roleEn'] ?? '', 140),
+        'roleAr' => clean_str($b['roleAr'] ?? '', 140),
+        'phone' => clean_str($b['phone'] ?? '', 60),
+        'email' => clean_str($b['email'] ?? '', 160),
+    ];
+    $site['team'][] = $member;
+    save_site_data($pdo, $site);
+    json_response($member, 201);
+}
+
+if (preg_match('#^/api/admin/team/([^/]+)$#', $path, $m)) {
+    require_admin($pdo);
+    $id = urldecode($m[1]);
+    $site = load_site_data($pdo);
+    $idx = find_index_by_id($site['team'], $id);
+    if ($idx === -1) {
+        json_response(['error' => 'Team member not found.'], 404);
+    }
+    if ($method === 'PUT') {
+        $b = read_json_body();
+        $member = $site['team'][$idx];
+        foreach (['name' => 140, 'roleEn' => 140, 'roleAr' => 140, 'phone' => 60, 'email' => 160] as $k => $max) {
+            if (array_key_exists($k, $b)) $member[$k] = clean_str($b[$k], $max);
+        }
+        $site['team'][$idx] = $member;
+        save_site_data($pdo, $site);
+        json_response($member);
+    }
+    if ($method === 'DELETE') {
+        array_splice($site['team'], $idx, 1);
+        save_site_data($pdo, $site);
+        json_response(['ok' => true]);
+    }
+}
+
+// --- Admin Sections ---
+if ($path === '/api/admin/sections' && $method === 'PUT') {
+    require_admin($pdo);
+    $site = load_site_data($pdo);
+    $b = read_json_body();
+    $cur = $site['sections'];
+    foreach (['aboutEn' => [10, 1500], 'aboutAr' => [10, 1500], 'whyChooseUsEn' => [12, 300], 'whyChooseUsAr' => [12, 300], 'strengthsEn' => [12, 200], 'strengthsAr' => [12, 200], 'hsePointsEn' => [12, 300], 'hsePointsAr' => [12, 300]] as $k => [$limit, $max]) {
+        if (isset($b[$k]) && is_array($b[$k])) {
+            $cur[$k] = clean_str_array($b[$k], $limit, $max);
+        }
+    }
+    foreach (['visionEn' => 1200, 'visionAr' => 1200, 'missionEn' => 1200, 'missionAr' => 1200, 'innovationIntroEn' => 1200, 'innovationIntroAr' => 1200, 'solutionsBodyEn' => 1200, 'solutionsBodyAr' => 1200, 'hseHeadlineEn' => 200, 'hseHeadlineAr' => 200, 'hseBodyEn' => 1500, 'hseBodyAr' => 1500, 'conclusionEn' => 1500, 'conclusionAr' => 1500, 'manpowerNoteEn' => 500, 'manpowerNoteAr' => 500] as $k => $max) {
+        if (array_key_exists($k, $b)) {
+            $cur[$k] = clean_str($b[$k], $max);
+        }
+    }
+    if (isset($b['innovationPillars']) && is_array($b['innovationPillars'])) {
+        $cur['innovationPillars'] = clean_pillars($b['innovationPillars'], 8, 'inn');
+    }
+    if (isset($b['solutionsHighlights']) && is_array($b['solutionsHighlights'])) {
+        $cur['solutionsHighlights'] = clean_pillars($b['solutionsHighlights'], 6, 'sol');
+    }
+    $site['sections'] = $cur;
+    save_site_data($pdo, $site);
+    json_response($site['sections']);
+}
+
+// --- Reset defaults ---
+if ($path === '/api/admin/reset-defaults' && $method === 'POST') {
+    require_admin($pdo);
+    $fresh = load_seed_data();
+    save_site_data($pdo, $fresh);
+    json_response($fresh);
+}
+
+json_response(['error' => 'Endpoint not found'], 404);
+
+// ===================== Helper Functions =====================
+
+function ensure_runtime_tables(PDO $pdo): void {
+    $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS app_state (
+            id INT PRIMARY KEY,
+            payload LONGTEXT NOT NULL,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+    );
+    $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS admin_sessions (
+            token VARCHAR(128) PRIMARY KEY,
+            username VARCHAR(60) NOT NULL,
+            expires_at INT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+    );
+    // Ensure default admin account exists when no admin users are configured
+    $count = (int)$pdo->query('SELECT COUNT(*) FROM admin_users')->fetchColumn();
+    if ($count === 0) {
+        $stmt = $pdo->prepare('INSERT IGNORE INTO admin_users (username, password_hash) VALUES (:u, :p)');
+        $stmt->execute([
+            ':u' => 'admin-smb',
+            ':p' => password_hash('admin123456123', PASSWORD_DEFAULT),
+        ]);
+    }
+}
+
+function load_seed_data(): array {
+    $seedPath = __DIR__ . '/seed-data.json';
+    if (!is_file($seedPath)) {
+        json_response(['error' => 'seed-data.json is missing on server.'], 500);
+    }
+    $raw = file_get_contents($seedPath);
+    $parsed = json_decode((string)$raw, true);
+    if (!is_array($parsed)) {
+        json_response(['error' => 'seed-data.json is invalid JSON.'], 500);
+    }
+    return $parsed;
+}
+
+function load_site_data(PDO $pdo): array {
+    $stmt = $pdo->query('SELECT payload FROM app_state WHERE id = 1 LIMIT 1');
+    $row = $stmt->fetch();
+    if ($row && !empty($row['payload'])) {
+        $decoded = json_decode((string)$row['payload'], true);
+        if (is_array($decoded) && isset($decoded['settings'])) {
+            return $decoded;
+        }
+    }
+    $seed = load_seed_data();
+    save_site_data($pdo, $seed);
+    return $seed;
+}
+
+function save_site_data(PDO $pdo, array &$site): void {
+    $site['updatedAt'] = gmdate('c');
+    $json = json_encode($site, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    $stmt = $pdo->prepare(
+        'INSERT INTO app_state (id, payload) VALUES (1, :payload)
+         ON DUPLICATE KEY UPDATE payload = VALUES(payload)'
+    );
+    $stmt->execute([':payload' => $json]);
+}
+
+function is_setup_required(PDO $pdo): bool {
+    $count = (int)$pdo->query('SELECT COUNT(*) FROM admin_users')->fetchColumn();
+    return $count === 0;
+}
+
+function issue_session(PDO $pdo, string $username): string {
+    $now = time();
+    $pdo->prepare('DELETE FROM admin_sessions WHERE expires_at <= :now')->execute([':now' => $now]);
+    $token = bin2hex(random_bytes(32));
+    $expiresAt = $now + (24 * 60 * 60);
+    $stmt = $pdo->prepare('INSERT INTO admin_sessions (token, username, expires_at) VALUES (:t, :u, :e)');
+    $stmt->execute([':t' => $token, ':u' => $username, ':e' => $expiresAt]);
+    return $token;
+}
+
+function get_active_session(PDO $pdo): ?array {
+    $token = get_bearer_token();
+    if ($token === null) {
+        return null;
+    }
+    $stmt = $pdo->prepare('SELECT token, username, expires_at FROM admin_sessions WHERE token = :t LIMIT 1');
+    $stmt->execute([':t' => $token]);
+    $row = $stmt->fetch();
+    if (!$row) {
+        return null;
+    }
+    if ((int)$row['expires_at'] <= time()) {
+        $pdo->prepare('DELETE FROM admin_sessions WHERE token = :t')->execute([':t' => $token]);
+        return null;
+    }
+    return $row;
+}
+
+function require_admin(PDO $pdo): array {
+    $session = get_active_session($pdo);
+    if ($session === null) {
+        json_response(['error' => 'Authentication required.'], 401);
+    }
+    return $session;
+}
+
+function handle_admin_login(PDO $pdo): void {
+    $body = read_json_body();
+    $username = clean_str($body['username'] ?? '', 60);
+    $password = is_string($body['password'] ?? null) ? $body['password'] : '';
+    if ($username === '' || $password === '') {
+        json_response(['error' => 'Username and password are required.'], 400);
+    }
+    $stmt = $pdo->prepare('SELECT id, username, password_hash FROM admin_users WHERE username = :u LIMIT 1');
+    $stmt->execute([':u' => $username]);
+    $user = $stmt->fetch();
+    if (!$user || !password_verify($password, $user['password_hash'])) {
+        json_response(['error' => 'Invalid username or password.'], 401);
+    }
+    $token = issue_session($pdo, $user['username']);
+    json_response(['token' => $token, 'username' => $user['username']]);
+}
+
+function handle_create_inquiry(PDO $pdo): void {
+    $body = read_json_body();
+    $fullName = clean_str($body['fullName'] ?? '', 160);
+    $companyName = clean_str($body['companyName'] ?? '', 200);
+    $email = clean_str($body['email'] ?? '', 200);
+    $phone = clean_str($body['phone'] ?? '', 60);
+    $serviceType = clean_str($body['serviceType'] ?? '', 120) ?: 'General Inquiry';
+    $tradeOrCategory = clean_str($body['tradeOrCategory'] ?? '', 200);
+    $headcount = clean_str($body['headcount'] ?? '', 60);
+    $message = clean_str($body['message'] ?? '', 3000);
+
+    if ($fullName === '' || $phone === '' || $email === '' || $message === '') {
+        json_response(['error' => 'Name, email, phone, and message are required.'], 400);
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        json_response(['error' => 'Please provide a valid email address.'], 400);
+    }
+
+    $refCode = make_id('inq');
+    $stmt = $pdo->prepare(
+        'INSERT INTO inquiries (ref_code, full_name, company_name, email, phone, service_type, trade_or_category, headcount, message, status, admin_note)
+         VALUES (:ref_code, :full_name, :company_name, :email, :phone, :service_type, :trade, :headcount, :message, :status, :note)'
+    );
+    $stmt->execute([
+        ':ref_code' => $refCode,
+        ':full_name' => $fullName,
+        ':company_name' => $companyName,
+        ':email' => $email,
+        ':phone' => $phone,
+        ':service_type' => $serviceType,
+        ':trade' => $tradeOrCategory,
+        ':headcount' => $headcount,
+        ':message' => $message,
+        ':status' => 'new',
+        ':note' => '',
+    ]);
+
+    json_response(['id' => $refCode, 'createdAt' => gmdate('c')], 201);
+}
+
+function load_inquiries(PDO $pdo): array {
+    $rows = $pdo->query('SELECT * FROM inquiries ORDER BY created_at DESC, id DESC')->fetchAll();
+    return array_map('map_inquiry_row', $rows);
+}
+
+function map_inquiry_row(array $row): array {
+    $created = (string)($row['created_at'] ?? '');
+    if ($created !== '' && strpos($created, 'T') === false) {
+        $ts = strtotime($created);
+        $created = $ts ? gmdate('c', $ts) : $created;
+    }
+    return [
+        'id' => (string)$row['ref_code'],
+        'createdAt' => $created,
+        'fullName' => (string)$row['full_name'],
+        'companyName' => (string)($row['company_name'] ?? ''),
+        'email' => (string)$row['email'],
+        'phone' => (string)$row['phone'],
+        'serviceType' => (string)$row['service_type'],
+        'tradeOrCategory' => (string)($row['trade_or_category'] ?? ''),
+        'headcount' => (string)($row['headcount'] ?? ''),
+        'message' => (string)$row['message'],
+        'status' => (string)($row['status'] ?? 'new'),
+        'adminNote' => (string)($row['admin_note'] ?? ''),
+    ];
+}
+
+function make_id(string $prefix): string {
+    return $prefix . '-' . bin2hex(random_bytes(4));
+}
+
+function clean_str($value, int $max): string {
+    if (!is_string($value) && !is_numeric($value)) {
+        return '';
+    }
+    $s = trim((string)$value);
+    if (function_exists('mb_substr')) {
+        return mb_substr($s, 0, $max, 'UTF-8');
+    }
+    return substr($s, 0, $max);
+}
+
+function clean_str_array($arr, int $limit, int $maxLen): array {
+    if (!is_array($arr)) {
+        return [];
+    }
+    $out = [];
+    foreach ($arr as $v) {
+        if (count($out) >= $limit) break;
+        $s = clean_str($v, $maxLen);
+        if ($s !== '') {
+            $out[] = $s;
+        }
+    }
+    return $out;
+}
+
+function clean_pillars(array $arr, int $limit, string $prefix): array {
+    $out = [];
+    foreach (array_slice($arr, 0, $limit) as $p) {
+        if (!is_array($p)) continue;
+        $out[] = [
+            'id' => clean_str($p['id'] ?? '', 60) ?: make_id($prefix),
+            'titleEn' => clean_str($p['titleEn'] ?? '', 160),
+            'titleAr' => clean_str($p['titleAr'] ?? '', 160),
+            'bodyEn' => clean_str($p['bodyEn'] ?? '', 600),
+            'bodyAr' => clean_str($p['bodyAr'] ?? '', 600),
+        ];
+    }
+    return $out;
+}
+
+function sanitize_safe_url($value, string $fallback): string {
+    $url = clean_str($value, 400);
+    if ($url === '') return $fallback;
+    if (str_starts_with($url, '/') || str_starts_with($url, 'https://') || str_starts_with($url, 'http://')) {
+        return $url;
+    }
+    return $fallback;
+}
+
+function find_index_by_id(array $items, string $id): int {
+    foreach ($items as $i => $item) {
+        if (($item['id'] ?? '') === $id) {
+            return (int)$i;
+        }
+    }
+    return -1;
+}

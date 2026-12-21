@@ -1,0 +1,23 @@
+Options -Indexes
+RewriteEngine On
+RewriteBase /
+
+# Pass Authorization header to PHP (needed for Admin Bearer token on cPanel CGI/FastCGI)
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Protect sensitive backend files from direct browser access
+<FilesMatch "^(config\.php|seed-data\.json|\..*)$">
+  Require all denied
+</FilesMatch>
+
+# Route all /api/* requests to PHP backend
+RewriteRule ^api(/.*)?$ api.php [QSA,L]
+
+# Allow direct access to api.php and real static files/folders
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# SPA fallback for React routes (/about, /services, /manpower, /certifications, /contact, /admin)
+RewriteRule ^ index.html [L]

@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+:root {
+  --smb-navy: #0b112b;
+  --smb-navy-deep: #070b1e;
+  --smb-royal: #1b3e7a;
+  --smb-cobalt: #233a99;
+  --smb-gold: #eab308;
+  --smb-gold-hover: #d49f06;
+  --smb-gold-ink: #8f6800;
+  --smb-canvas: #f5f7fa;
+  --smb-surface: #ffffff;
+  --smb-ink: #121b33;
+  --smb-muted: #4b5973;
+  --smb-line: #e2e7f0;
+  --smb-espresso: #23160d;
+  --smb-crimson: #c81e2b;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--smb-canvas);
+    color: var(--smb-ink);
+  }
+
+  html[dir='rtl'] {
+    font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Archivo', 'Plus Jakarta Sans', system-ui, sans-serif;
+    text-wrap: balance;
+  }
+
+  html[dir='rtl'] h1,
+  html[dir='rtl'] h2,
+  html[dir='rtl'] h3,
+  html[dir='rtl'] h4 {
+    font-family: 'Cairo', system-ui, sans-serif;
+    letter-spacing: 0;
+  }
+}
+
+.font-mono-num {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.smb-hero-backdrop {
+  background: radial-gradient(circle at 88% 18%, #253ab8 0%, #15255a 42%, #0b112b 82%, #070b1e 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "SMB General Contracting Est.",
+  "description": "Bilingual (English & Arabic) multi-page corporate website and dynamic Admin Dashboard for Suliman Muhammed Saleh Almurays General Contracting Est. (SMB), Jubail, Saudi Arabia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
