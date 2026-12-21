@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Plus, Save, Trash2 } from 'lucide-react';
+import { useState, type ChangeEvent } from 'react';
+import { Plus, Save, Trash2, Upload } from 'lucide-react';
 import type {
   CertificationItem,
   ContentSections,
@@ -328,6 +328,43 @@ export function ServicesEditor({
   onError,
 }: { services: ServiceItem[] } & HelperProps) {
   const [editing, setEditing] = useState<ServiceItem | null>(null);
+  const [uploading, setUploading] = useState(false);
+
+  const handleImageFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !editing) return;
+
+    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowed.includes(file.type)) {
+      onError('Please select a JPEG, PNG, WebP, or GIF image.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      onError('Image is too large. Maximum size is 5 MB.');
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Failed to read selected file.'));
+        reader.readAsDataURL(file);
+      });
+      const res = await apiCall<{ url: string }>('/api/admin/upload-image', {
+        method: 'POST',
+        body: JSON.stringify({ dataUrl, filename: file.name }),
+      });
+      setEditing((prev) => (prev ? { ...prev, imageUrl: res.url } : prev));
+      onSaved('Image uploaded successfully. Click "Save Service" to apply.');
+    } catch (err) {
+      onError(err instanceof Error ? err.message : 'Unable to upload image.');
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const startNew = () =>
     setEditing({
@@ -477,17 +514,53 @@ export function ServicesEditor({
               />
             </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
-            <div>
-              <label className={labelCls}>Image URL</label>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+            <div className="space-y-2.5">
+              <label className={labelCls}>Service Image (Upload from Device)</label>
+              <div className="flex items-center gap-3">
+                <div className="w-24 h-16 rounded-md border border-[#E2E7F0] bg-[#F5F7FA] overflow-hidden shrink-0 flex items-center justify-center">
+                  {editing.imageUrl ? (
+                    <img
+                      src={editing.imageUrl}
+                      alt="Service preview"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-[11px] text-[#4B5973]">No image</span>
+                  )}
+                </div>
+                <div className="space-y-1.5">
+                  <label
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-md border transition-colors ${
+                      uploading
+                        ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-wait'
+                        : 'bg-white text-[#1B3E7A] border-[#1B3E7A] hover:bg-[#1B3E7A] hover:text-white cursor-pointer'
+                    }`}
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{uploading ? 'Uploading...' : 'Choose Image'}</span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      disabled={uploading}
+                      onChange={handleImageFileChange}
+                      className="sr-only"
+                    />
+                  </label>
+                  <p className="text-[11px] text-[#4B5973]">
+                    JPEG, PNG, WebP, or GIF (max 5 MB)
+                  </p>
+                </div>
+              </div>
               <input
-                className={inputCls}
+                className={`${inputCls} text-xs text-[#4B5973]`}
                 dir="ltr"
                 value={editing.imageUrl}
                 onChange={(e) => setEditing({ ...editing, imageUrl: e.target.value })}
+                placeholder="/uploads/..."
               />
             </div>
-            <label className="flex items-center gap-2 text-sm font-medium text-[#121B33] pt-5">
+            <label className="flex items-center gap-2 text-sm font-medium text-[#121B33] md:pt-7">
               <input
                 type="checkbox"
                 checked={editing.active}
@@ -763,6 +836,43 @@ export function CertificationsEditor({
   onError,
 }: { certifications: CertificationItem[] } & HelperProps) {
   const [editing, setEditing] = useState<CertificationItem | null>(null);
+  const [uploading, setUploading] = useState(false);
+
+  const handleImageFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !editing) return;
+
+    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowed.includes(file.type)) {
+      onError('Please select a JPEG, PNG, WebP, or GIF image.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      onError('Image is too large. Maximum size is 5 MB.');
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Failed to read selected file.'));
+        reader.readAsDataURL(file);
+      });
+      const res = await apiCall<{ url: string }>('/api/admin/upload-image', {
+        method: 'POST',
+        body: JSON.stringify({ dataUrl, filename: file.name }),
+      });
+      setEditing((prev) => (prev ? { ...prev, imageUrl: res.url } : prev));
+      onSaved('Document image uploaded successfully. Click "Save Document" to apply.');
+    } catch (err) {
+      onError(err instanceof Error ? err.message : 'Unable to upload image.');
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const startNew = () =>
     setEditing({
@@ -905,13 +1015,49 @@ export function CertificationsEditor({
                 onChange={(e) => setEditing({ ...editing, scopeAr: e.target.value })}
               />
             </div>
-            <div className="md:col-span-2">
-              <label className={labelCls}>Document Image URL</label>
+            <div className="md:col-span-2 space-y-2.5">
+              <label className={labelCls}>Document Image (Upload from Device)</label>
+              <div className="flex items-center gap-3">
+                <div className="w-24 h-16 rounded-md border border-[#E2E7F0] bg-[#F5F7FA] overflow-hidden shrink-0 flex items-center justify-center">
+                  {editing.imageUrl ? (
+                    <img
+                      src={editing.imageUrl}
+                      alt="Document preview"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-[11px] text-[#4B5973]">No image</span>
+                  )}
+                </div>
+                <div className="space-y-1.5">
+                  <label
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-md border transition-colors ${
+                      uploading
+                        ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-wait'
+                        : 'bg-white text-[#1B3E7A] border-[#1B3E7A] hover:bg-[#1B3E7A] hover:text-white cursor-pointer'
+                    }`}
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{uploading ? 'Uploading...' : 'Choose Image'}</span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      disabled={uploading}
+                      onChange={handleImageFileChange}
+                      className="sr-only"
+                    />
+                  </label>
+                  <p className="text-[11px] text-[#4B5973]">
+                    JPEG, PNG, WebP, or GIF (max 5 MB)
+                  </p>
+                </div>
+              </div>
               <input
-                className={inputCls}
+                className={`${inputCls} text-xs text-[#4B5973]`}
                 dir="ltr"
                 value={editing.imageUrl}
                 onChange={(e) => setEditing({ ...editing, imageUrl: e.target.value })}
+                placeholder="/uploads/..."
               />
             </div>
           </div>

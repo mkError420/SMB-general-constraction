@@ -459,6 +459,49 @@ if ($path === '/api/admin/sections' && $method === 'PUT') {
     json_response($site['sections']);
 }
 
+// --- Admin Image Upload ---
+if ($path === '/api/admin/upload-image' && $method === 'POST') {
+    require_admin($pdo);
+    $body = read_json_body();
+    $dataUrl = is_string($body['dataUrl'] ?? null) ? $body['dataUrl'] : '';
+    if (!preg_match('#^data:(image/(?:jpeg|png|webp|gif));base64,(.+)$#s', $dataUrl, $matches)) {
+        json_response(['error' => 'Only JPEG, PNG, WebP, or GIF images are allowed.'], 400);
+    }
+    $mime = $matches[1];
+    $binary = base64_decode($matches[2], true);
+    if ($binary === false || strlen($binary) === 0) {
+        json_response(['error' => 'Invalid image data.'], 400);
+    }
+    $maxBytes = 5 * 1024 * 1024; // 5 MB
+    if (strlen($binary) > $maxBytes) {
+        json_response(['error' => 'Image is too large. Maximum size is 5 MB.'], 400);
+    }
+    if (function_exists('getimagesizefromstring') && @getimagesizefromstring($binary) === false) {
+        json_response(['error' => 'Uploaded file is not a valid image.'], 400);
+    }
+    $extMap = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp',
+        'image/gif' => 'gif',
+    ];
+    $ext = $extMap[$mime] ?? 'jpg';
+    $uploadsDir = __DIR__ . '/uploads';
+    if (!is_dir($uploadsDir) && !@mkdir($uploadsDir, 0755, true)) {
+        json_response(['error' => 'Could not create uploads directory on server.'], 500);
+    }
+    $htaccessPath = $uploadsDir . '/.htaccess';
+    if (!is_file($htaccessPath)) {
+        @file_put_contents($htaccessPath, "Options -Indexes\n<FilesMatch \"\\.(php|phtml|php5|php7|php8|cgi|pl|py|sh)$\">\n  Require all denied\n</FilesMatch>\n");
+    }
+    $filename = 'srv-' . bin2hex(random_bytes(8)) . '.' . $ext;
+    $targetPath = $uploadsDir . '/' . $filename;
+    if (@file_put_contents($targetPath, $binary) === false) {
+        json_response(['error' => 'Failed to save uploaded image on server.'], 500);
+    }
+    json_response(['url' => '/uploads/' . $filename], 201);
+}
+
 // --- Reset defaults ---
 if ($path === '/api/admin/reset-defaults' && $method === 'POST') {
     require_admin($pdo);

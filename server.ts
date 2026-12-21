@@ -169,7 +169,7 @@ function makeId(prefix: string): string {
 async function startServer() {
   const app = express();
   app.disable('x-powered-by');
-  app.use(express.json({ limit: '1mb' }));
+  app.use(express.json({ limit: '8mb' }));
 
   // Public site content endpoint
   app.get('/api/site', (_req, res) => {
@@ -708,6 +708,38 @@ async function startServer() {
     };
     saveDb();
     res.json(db.siteData.sections);
+  });
+
+  // Protected: Upload image from device (base64 dataUrl -> public/uploads/)
+  app.post('/api/admin/upload-image', requireAdmin, (req, res) => {
+    const dataUrl = typeof req.body?.dataUrl === 'string' ? req.body.dataUrl : '';
+    const match = /^data:(image\/(?:jpeg|png|webp|gif));base64,(.+)$/s.exec(dataUrl);
+    if (!match) {
+      res.status(400).json({ error: 'Only JPEG, PNG, WebP, or GIF images are allowed.' });
+      return;
+    }
+    const mime = match[1];
+    const buffer = Buffer.from(match[2], 'base64');
+    if (buffer.length === 0) {
+      res.status(400).json({ error: 'Invalid image data.' });
+      return;
+    }
+    if (buffer.length > 5 * 1024 * 1024) {
+      res.status(400).json({ error: 'Image is too large. Maximum size is 5 MB.' });
+      return;
+    }
+    const extMap: Record<string, string> = {
+      'image/jpeg': 'jpg',
+      'image/png': 'png',
+      'image/webp': 'webp',
+      'image/gif': 'gif',
+    };
+    const ext = extMap[mime] ?? 'jpg';
+    const uploadsDir = path.resolve(__dirname, 'public', 'uploads');
+    fs.mkdirSync(uploadsDir, { recursive: true });
+    const filename = `srv-${crypto.randomBytes(8).toString('hex')}.${ext}`;
+    fs.writeFileSync(path.join(uploadsDir, filename), buffer);
+    res.status(201).json({ url: `/uploads/${filename}` });
   });
 
   // Protected: Restore default prospectus content (keeps admin credentials & inquiries)
