@@ -1,5 +1,21 @@
 export type Language = 'en' | 'ar';
 
+export interface ComingSoonSettings {
+  enabled: boolean;
+  badgeEn: string;
+  badgeAr: string;
+  titleEn: string;
+  titleAr: string;
+  subtitleEn: string;
+  subtitleAr: string;
+  launchDate: string;
+  contactNoteEn: string;
+  contactNoteAr: string;
+  showCountdown: boolean;
+  showContact: boolean;
+  showNotifyForm: boolean;
+}
+
 export interface SiteSettings {
   companyNameEn: string;
   companyNameAr: string;
@@ -34,6 +50,7 @@ export interface SiteSettings {
   ownerTitleAr: string;
   ownerStatementEn: string[];
   ownerStatementAr: string[];
+  comingSoon?: ComingSoonSettings;
 }
 
 export interface ServiceItem {

@@ -13,9 +13,11 @@ import {
   Wrench,
   FileText,
   ExternalLink,
+  Clock,
 } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { AdminAuthGate } from '../components/admin/AdminAuthGate';
+import { ComingSoonEditor } from '../components/admin/ComingSoonEditor';
 import {
   CertificationsEditor,
   ManpowerEditor,
@@ -29,6 +31,7 @@ import type { InquiryItem, InquiryStatus } from '../types/smb';
 type AdminTab =
   | 'overview'
   | 'inquiries'
+  | 'comingSoon'
   | 'settings'
   | 'services'
   | 'manpower'
@@ -195,6 +198,7 @@ export function AdminPage() {
   const navItems: { id: AdminTab; label: string; icon: typeof LayoutDashboard; count?: number }[] = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'inquiries', label: 'Inquiries / RFQs', icon: Inbox, count: newInquiriesCount || undefined },
+    { id: 'comingSoon', label: 'Coming Soon', icon: Clock },
     { id: 'settings', label: 'Settings & Hero', icon: Settings },
     { id: 'services', label: 'Services', icon: Briefcase },
     { id: 'manpower', label: 'Manpower Trades', icon: Wrench },
@@ -466,6 +470,15 @@ export function AdminPage() {
                 </div>
               )}
             </div>
+          )}
+
+          {tab === 'comingSoon' && (
+            <ComingSoonEditor
+              settings={siteData.settings}
+              apiCall={apiCall}
+              onSaved={handleSaved}
+              onError={handleError}
+            />
           )}
 
           {tab === 'settings' && (

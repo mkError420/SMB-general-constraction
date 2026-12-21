@@ -392,6 +392,23 @@ async function startServer() {
       ownerStatementAr: b.ownerStatementAr
         ? cleanStringArray(b.ownerStatementAr, 12, 1500)
         : current.ownerStatementAr,
+      comingSoon: b.comingSoon
+        ? {
+            enabled: Boolean(b.comingSoon.enabled),
+            badgeEn: cleanString(b.comingSoon.badgeEn ?? current.comingSoon?.badgeEn ?? 'Coming Soon', 80),
+            badgeAr: cleanString(b.comingSoon.badgeAr ?? current.comingSoon?.badgeAr ?? 'قريباً', 80),
+            titleEn: cleanString(b.comingSoon.titleEn ?? current.comingSoon?.titleEn ?? 'Our New Website is Coming Soon', 200),
+            titleAr: cleanString(b.comingSoon.titleAr ?? current.comingSoon?.titleAr ?? 'موقعنا الجديد قريباً', 200),
+            subtitleEn: cleanString(b.comingSoon.subtitleEn ?? current.comingSoon?.subtitleEn ?? '', 600),
+            subtitleAr: cleanString(b.comingSoon.subtitleAr ?? current.comingSoon?.subtitleAr ?? '', 600),
+            launchDate: cleanString(b.comingSoon.launchDate ?? current.comingSoon?.launchDate ?? '', 40),
+            contactNoteEn: cleanString(b.comingSoon.contactNoteEn ?? current.comingSoon?.contactNoteEn ?? '', 240),
+            contactNoteAr: cleanString(b.comingSoon.contactNoteAr ?? current.comingSoon?.contactNoteAr ?? '', 240),
+            showCountdown: Boolean(b.comingSoon.showCountdown ?? current.comingSoon?.showCountdown ?? true),
+            showContact: Boolean(b.comingSoon.showContact ?? current.comingSoon?.showContact ?? true),
+            showNotifyForm: Boolean(b.comingSoon.showNotifyForm ?? current.comingSoon?.showNotifyForm ?? true),
+          }
+        : current.comingSoon,
     };
     saveDb();
     res.json(db.siteData.settings);

@@ -9,12 +9,17 @@ import { ManpowerPage } from './pages/ManpowerPage';
 import { CertificationsPage } from './pages/CertificationsPage';
 import { ContactPage } from './pages/ContactPage';
 import { AdminPage } from './pages/AdminPage';
+import { ComingSoonPage } from './pages/ComingSoonPage';
 
 function AppShell() {
-  const { route, loading, error, refreshSiteData, lang } = useSite();
+  const { route, siteData, loading, error, refreshSiteData, lang } = useSite();
 
   if (route === 'admin') {
     return <AdminPage />;
+  }
+
+  if (!loading && !error && siteData?.settings.comingSoon?.enabled) {
+    return <ComingSoonPage />;
   }
 
   return (

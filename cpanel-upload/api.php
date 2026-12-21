@@ -167,6 +167,25 @@ if ($path === '/api/admin/settings' && $method === 'PUT') {
     if (isset($b['ownerStatementAr']) && is_array($b['ownerStatementAr'])) {
         $cur['ownerStatementAr'] = clean_str_array($b['ownerStatementAr'], 12, 1500);
     }
+    if (isset($b['comingSoon']) && is_array($b['comingSoon'])) {
+        $cs = $b['comingSoon'];
+        $prevCs = isset($cur['comingSoon']) && is_array($cur['comingSoon']) ? $cur['comingSoon'] : [];
+        $cur['comingSoon'] = [
+            'enabled' => isset($cs['enabled']) ? (bool)$cs['enabled'] : (bool)($prevCs['enabled'] ?? false),
+            'badgeEn' => array_key_exists('badgeEn', $cs) ? clean_str($cs['badgeEn'], 80) : ($prevCs['badgeEn'] ?? 'Coming Soon'),
+            'badgeAr' => array_key_exists('badgeAr', $cs) ? clean_str($cs['badgeAr'], 80) : ($prevCs['badgeAr'] ?? 'قريباً'),
+            'titleEn' => array_key_exists('titleEn', $cs) ? clean_str($cs['titleEn'], 200) : ($prevCs['titleEn'] ?? 'Our New Website is Coming Soon'),
+            'titleAr' => array_key_exists('titleAr', $cs) ? clean_str($cs['titleAr'], 200) : ($prevCs['titleAr'] ?? 'موقعنا الجديد قريباً'),
+            'subtitleEn' => array_key_exists('subtitleEn', $cs) ? clean_str($cs['subtitleEn'], 600) : ($prevCs['subtitleEn'] ?? ''),
+            'subtitleAr' => array_key_exists('subtitleAr', $cs) ? clean_str($cs['subtitleAr'], 600) : ($prevCs['subtitleAr'] ?? ''),
+            'launchDate' => array_key_exists('launchDate', $cs) ? clean_str($cs['launchDate'], 40) : ($prevCs['launchDate'] ?? ''),
+            'contactNoteEn' => array_key_exists('contactNoteEn', $cs) ? clean_str($cs['contactNoteEn'], 240) : ($prevCs['contactNoteEn'] ?? ''),
+            'contactNoteAr' => array_key_exists('contactNoteAr', $cs) ? clean_str($cs['contactNoteAr'], 240) : ($prevCs['contactNoteAr'] ?? ''),
+            'showCountdown' => isset($cs['showCountdown']) ? (bool)$cs['showCountdown'] : (bool)($prevCs['showCountdown'] ?? true),
+            'showContact' => isset($cs['showContact']) ? (bool)$cs['showContact'] : (bool)($prevCs['showContact'] ?? true),
+            'showNotifyForm' => isset($cs['showNotifyForm']) ? (bool)$cs['showNotifyForm'] : (bool)($prevCs['showNotifyForm'] ?? true),
+        ];
+    }
     $site['settings'] = $cur;
     save_site_data($pdo, $site);
     json_response($site['settings']);
