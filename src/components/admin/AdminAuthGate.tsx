@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Lock } from 'lucide-react';
 import { useSite } from '../../context/SiteContext';
+import { PasswordInput } from './PasswordInput';
 
 export function AdminAuthGate() {
   const { setAdminToken, refreshAdminStatus, navigate, lang } = useSite();
@@ -76,8 +77,7 @@ export function AdminAuthGate() {
             <label className="block text-xs font-semibold text-[#121B33] mb-1.5">
               {lang === 'ar' ? 'كلمة المرور' : 'Password'}
             </label>
-            <input
-              type="password"
+            <PasswordInput
               required
               autoComplete="current-password"
               value={password}

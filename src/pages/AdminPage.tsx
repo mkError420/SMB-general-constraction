@@ -21,6 +21,7 @@ import { AdminAuthGate } from '../components/admin/AdminAuthGate';
 import { ComingSoonEditor } from '../components/admin/ComingSoonEditor';
 import { RolesManager } from '../components/admin/RolesManager';
 import { AboutPageEditor } from '../components/admin/AboutPageEditor';
+import { PasswordInput } from '../components/admin/PasswordInput';
 import {
   CertificationsEditor,
   ManpowerEditor,
@@ -577,8 +578,7 @@ export function AdminPage() {
                       <label className="block text-xs font-semibold text-[#121B33] mb-1">
                         Current Password
                       </label>
-                      <input
-                        type="password"
+                      <PasswordInput
                         value={currentPassword}
                         onChange={(e) => setCurrentPassword(e.target.value)}
                         className="w-full px-3 py-2 text-sm border border-[#E2E7F0] rounded-md"
@@ -588,8 +588,7 @@ export function AdminPage() {
                       <label className="block text-xs font-semibold text-[#121B33] mb-1">
                         New Password (min. 8 characters)
                       </label>
-                      <input
-                        type="password"
+                      <PasswordInput
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
                         className="w-full px-3 py-2 text-sm border border-[#E2E7F0] rounded-md"

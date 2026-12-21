@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { KeyRound, Plus, ShieldCheck, Trash2, UserPlus, Users } from 'lucide-react';
 import type { AdminPermission, AdminRole, AdminUser } from '../../types/smb';
+import { PasswordInput } from './PasswordInput';
 
 const ALL_PERMISSIONS: { id: AdminPermission; label: string }[] = [
   { id: 'overview', label: 'Overview' },
@@ -250,8 +251,7 @@ export function RolesManager({ currentUsername, apiCall, onSaved, onError }: Pro
           </div>
           <div className="md:col-span-4">
             <label className={labelCls}>Password (min 8 chars)</label>
-            <input
-              type="password"
+            <PasswordInput
               required
               minLength={8}
               value={newUserPassword}
@@ -345,12 +345,12 @@ export function RolesManager({ currentUsername, apiCall, onSaved, onError }: Pro
 
                 {resetUserId === u.id && (
                   <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E2E7F0]">
-                    <input
-                      type="password"
+                    <PasswordInput
                       value={resetPassword}
                       onChange={(e) => setResetPassword(e.target.value)}
                       placeholder="New password (min 8 chars)"
-                      className="px-3 py-1.5 text-xs border border-[#E2E7F0] rounded-md w-64"
+                      wrapperClassName="w-64"
+                      className="w-full px-3 py-1.5 text-xs border border-[#E2E7F0] rounded-md"
                     />
                     <button
                       type="button"
