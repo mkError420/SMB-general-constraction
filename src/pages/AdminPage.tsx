@@ -14,10 +14,12 @@ import {
   FileText,
   ExternalLink,
   Clock,
+  UserCog,
 } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { AdminAuthGate } from '../components/admin/AdminAuthGate';
 import { ComingSoonEditor } from '../components/admin/ComingSoonEditor';
+import { RolesManager } from '../components/admin/RolesManager';
 import {
   CertificationsEditor,
   ManpowerEditor,
@@ -38,6 +40,7 @@ type AdminTab =
   | 'certifications'
   | 'team'
   | 'sections'
+  | 'roles'
   | 'security';
 
 const STATUS_LABELS: Record<InquiryStatus, string> = {
@@ -195,7 +198,7 @@ export function AdminPage() {
   const newInquiriesCount = inquiries.filter((i) => i.status === 'new').length;
   const visibleInquiries = inquiries.filter((i) => inqFilter === 'all' || i.status === inqFilter);
 
-  const navItems: { id: AdminTab; label: string; icon: typeof LayoutDashboard; count?: number }[] = [
+  const allNavItems: { id: AdminTab; label: string; icon: typeof LayoutDashboard; count?: number }[] = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'inquiries', label: 'Inquiries / RFQs', icon: Inbox, count: newInquiriesCount || undefined },
     { id: 'comingSoon', label: 'Coming Soon', icon: Clock },
@@ -205,8 +208,16 @@ export function AdminPage() {
     { id: 'certifications', label: 'Documents & ISO', icon: FileCheck2 },
     { id: 'team', label: 'Key Contacts', icon: Users },
     { id: 'sections', label: 'Page Content', icon: FileText },
+    { id: 'roles', label: 'Users & Roles', icon: UserCog },
     { id: 'security', label: 'Security', icon: Shield },
   ];
+
+  const allowedPerms = adminAuth.permissions && adminAuth.permissions.length > 0
+    ? adminAuth.permissions
+    : null;
+  const navItems = allowedPerms
+    ? allNavItems.filter((item) => allowedPerms.includes(item.id))
+    : allNavItems;
 
   return (
     <div className="min-h-screen bg-[#F5F7FA] flex flex-col lg:flex-row" dir="ltr">
@@ -220,8 +231,8 @@ export function AdminPage() {
             referrerPolicy="no-referrer"
           />
           <div className="min-w-0">
-            <p className="text-sm font-bold truncate">SMB Admin</p>
-            <p className="text-xs text-slate-400 truncate">Dynamic CMS</p>
+            <p className="text-sm font-bold truncate">{adminAuth.username || 'SMB Admin'}</p>
+            <p className="text-xs text-slate-400 truncate">{adminAuth.roleName || 'Dynamic CMS'}</p>
           </div>
         </div>
 
@@ -531,6 +542,15 @@ export function AdminPage() {
               initial={siteData.sections}
               apiCall={apiCall}
               onSaved={handleSaved}
+              onError={handleError}
+            />
+          )}
+
+          {tab === 'roles' && (
+            <RolesManager
+              currentUsername={adminAuth.username}
+              apiCall={apiCall}
+              onSaved={(msg) => showToast('ok', msg)}
               onError={handleError}
             />
           )}

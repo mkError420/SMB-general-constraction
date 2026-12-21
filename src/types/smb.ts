@@ -174,11 +174,44 @@ export interface SiteData {
   updatedAt: string;
 }
 
+export type AdminPermission =
+  | 'overview'
+  | 'inquiries'
+  | 'comingSoon'
+  | 'settings'
+  | 'services'
+  | 'manpower'
+  | 'certifications'
+  | 'team'
+  | 'sections'
+  | 'roles'
+  | 'security';
+
+export interface AdminRole {
+  id: string;
+  name: string;
+  description: string;
+  permissions: AdminPermission[];
+  isSystem: boolean;
+  userCount?: number;
+}
+
+export interface AdminUser {
+  id: number;
+  username: string;
+  roleId: string;
+  roleName: string;
+  createdAt: string;
+}
+
 export interface AdminAuthState {
   setupRequired: boolean;
   authenticated: boolean;
   envManaged: boolean;
   username: string | null;
+  roleId?: string | null;
+  roleName?: string | null;
+  permissions?: AdminPermission[];
 }
 
 export type PageRoute =

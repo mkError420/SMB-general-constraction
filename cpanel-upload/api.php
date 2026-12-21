@@ -55,6 +55,9 @@ if ($path === '/api/admin/status' && $method === 'GET') {
         'authenticated' => $session !== null,
         'envManaged' => false,
         'username' => $session['username'] ?? null,
+        'roleId' => $session['roleId'] ?? null,
+        'roleName' => $session['roleName'] ?? null,
+        'permissions' => $session['permissions'] ?? [],
     ]);
 }
 
@@ -502,6 +505,193 @@ if ($path === '/api/admin/upload-image' && $method === 'POST') {
     json_response(['url' => '/uploads/' . $filename], 201);
 }
 
+// --- Admin Roles CRUD ---
+if ($path === '/api/admin/roles' && $method === 'GET') {
+    require_admin($pdo, 'roles');
+    json_response(load_roles($pdo));
+}
+
+if ($path === '/api/admin/roles' && $method === 'POST') {
+    require_admin($pdo, 'roles');
+    $b = read_json_body();
+    $name = clean_str($b['name'] ?? '', 100);
+    if ($name === '') {
+        json_response(['error' => 'Role name is required.'], 400);
+    }
+    $slug = strtolower(trim(preg_replace('/[^a-zA-Z0-9]+/', '_', $name), '_'));
+    $id = ($slug !== '' ? substr($slug, 0, 48) : 'role') . '_' . bin2hex(random_bytes(2));
+    $description = clean_str($b['description'] ?? '', 255);
+    $permissions = clean_permissions($b['permissions'] ?? []);
+    $stmt = $pdo->prepare('INSERT INTO admin_roles (id, name, description, permissions, is_system) VALUES (:id, :n, :d, :p, 0)');
+    $stmt->execute([':id' => $id, ':n' => $name, ':d' => $description, ':p' => json_encode($permissions)]);
+    json_response([
+        'id' => $id,
+        'name' => $name,
+        'description' => $description,
+        'permissions' => $permissions,
+        'isSystem' => false,
+        'userCount' => 0,
+    ], 201);
+}
+
+if (preg_match('#^/api/admin/roles/([^/]+)$#', $path, $m)) {
+    require_admin($pdo, 'roles');
+    $id = urldecode($m[1]);
+    $stmt = $pdo->prepare('SELECT * FROM admin_roles WHERE id = :id LIMIT 1');
+    $stmt->execute([':id' => $id]);
+    $role = $stmt->fetch();
+    if (!$role) {
+        json_response(['error' => 'Role not found.'], 404);
+    }
+    if ($method === 'PUT') {
+        $b = read_json_body();
+        $name = array_key_exists('name', $b) ? (clean_str($b['name'], 100) ?: $role['name']) : $role['name'];
+        $description = array_key_exists('description', $b) ? clean_str($b['description'], 255) : $role['description'];
+        $permissions = $id === 'super_admin'
+            ? all_permission_keys()
+            : (isset($b['permissions']) && is_array($b['permissions'])
+                ? clean_permissions($b['permissions'])
+                : (json_decode((string)$role['permissions'], true) ?: []));
+        $upd = $pdo->prepare('UPDATE admin_roles SET name = :n, description = :d, permissions = :p WHERE id = :id');
+        $upd->execute([':n' => $name, ':d' => $description, ':p' => json_encode($permissions), ':id' => $id]);
+        $userCount = (int)$pdo->query("SELECT COUNT(*) FROM admin_users WHERE role_id = " . $pdo->quote($id))->fetchColumn();
+        json_response([
+            'id' => $id,
+            'name' => $name,
+            'description' => $description,
+            'permissions' => $permissions,
+            'isSystem' => (bool)$role['is_system'],
+            'userCount' => $userCount,
+        ]);
+    }
+    if ($method === 'DELETE') {
+        if ((bool)$role['is_system']) {
+            json_response(['error' => 'System roles cannot be deleted.'], 400);
+        }
+        $countStmt = $pdo->prepare('SELECT COUNT(*) FROM admin_users WHERE role_id = :id');
+        $countStmt->execute([':id' => $id]);
+        if ((int)$countStmt->fetchColumn() > 0) {
+            json_response(['error' => 'Reassign users holding this role before deleting it.'], 400);
+        }
+        $pdo->prepare('DELETE FROM admin_roles WHERE id = :id')->execute([':id' => $id]);
+        json_response(['ok' => true]);
+    }
+}
+
+// --- Admin Users CRUD ---
+if ($path === '/api/admin/users' && $method === 'GET') {
+    require_admin($pdo, 'roles');
+    $rows = $pdo->query(
+        'SELECT u.id, u.username, u.role_id, u.created_at, COALESCE(r.name, u.role_id) AS role_name
+         FROM admin_users u
+         LEFT JOIN admin_roles r ON r.id = u.role_id
+         ORDER BY u.id ASC'
+    )->fetchAll();
+    $out = array_map(fn($r) => [
+        'id' => (int)$r['id'],
+        'username' => (string)$r['username'],
+        'roleId' => (string)$r['role_id'],
+        'roleName' => (string)$r['role_name'],
+        'createdAt' => (string)$r['created_at'],
+    ], $rows);
+    json_response($out);
+}
+
+if ($path === '/api/admin/users' && $method === 'POST') {
+    require_admin($pdo, 'roles');
+    $b = read_json_body();
+    $username = clean_str($b['username'] ?? '', 60);
+    $password = is_string($b['password'] ?? null) ? $b['password'] : '';
+    $roleId = clean_str($b['roleId'] ?? '', 60) ?: 'editor';
+    if ($username === '' || strlen($password) < 8) {
+        json_response(['error' => 'Username and password (min 8 chars) are required.'], 400);
+    }
+    $roleCheck = $pdo->prepare('SELECT id, name FROM admin_roles WHERE id = :id LIMIT 1');
+    $roleCheck->execute([':id' => $roleId]);
+    $role = $roleCheck->fetch();
+    if (!$role) {
+        json_response(['error' => 'Selected role does not exist.'], 400);
+    }
+    $dup = $pdo->prepare('SELECT id FROM admin_users WHERE username = :u LIMIT 1');
+    $dup->execute([':u' => $username]);
+    if ($dup->fetch()) {
+        json_response(['error' => 'Username already exists.'], 409);
+    }
+    $hash = password_hash($password, PASSWORD_DEFAULT);
+    $stmt = $pdo->prepare('INSERT INTO admin_users (username, password_hash, role_id) VALUES (:u, :p, :r)');
+    $stmt->execute([':u' => $username, ':p' => $hash, ':r' => $roleId]);
+    json_response([
+        'id' => (int)$pdo->lastInsertId(),
+        'username' => $username,
+        'roleId' => $role['id'],
+        'roleName' => $role['name'],
+        'createdAt' => gmdate('c'),
+    ], 201);
+}
+
+if (preg_match('#^/api/admin/users/(\d+)$#', $path, $m)) {
+    $session = require_admin($pdo, 'roles');
+    $userId = (int)$m[1];
+    $stmt = $pdo->prepare('SELECT id, username, role_id, created_at FROM admin_users WHERE id = :id LIMIT 1');
+    $stmt->execute([':id' => $userId]);
+    $user = $stmt->fetch();
+    if (!$user) {
+        json_response(['error' => 'User not found.'], 404);
+    }
+    if ($method === 'PUT') {
+        $b = read_json_body();
+        $newRoleId = $user['role_id'];
+        if (isset($b['roleId']) && is_string($b['roleId'])) {
+            $candidate = clean_str($b['roleId'], 60);
+            $roleCheck = $pdo->prepare('SELECT id, name FROM admin_roles WHERE id = :id LIMIT 1');
+            $roleCheck->execute([':id' => $candidate]);
+            $roleRow = $roleCheck->fetch();
+            if (!$roleRow) {
+                json_response(['error' => 'Selected role does not exist.'], 400);
+            }
+            if ($user['role_id'] === 'super_admin' && $candidate !== 'super_admin') {
+                $sc = (int)$pdo->query("SELECT COUNT(*) FROM admin_users WHERE role_id = 'super_admin'")->fetchColumn();
+                if ($sc <= 1) {
+                    json_response(['error' => 'Cannot demote the last Super Admin.'], 400);
+                }
+            }
+            $newRoleId = $candidate;
+            $pdo->prepare('UPDATE admin_users SET role_id = :r WHERE id = :id')->execute([':r' => $newRoleId, ':id' => $userId]);
+        }
+        if (isset($b['password']) && is_string($b['password']) && $b['password'] !== '') {
+            if (strlen($b['password']) < 8) {
+                json_response(['error' => 'Password must be at least 8 characters long.'], 400);
+            }
+            $hash = password_hash($b['password'], PASSWORD_DEFAULT);
+            $pdo->prepare('UPDATE admin_users SET password_hash = :p WHERE id = :id')->execute([':p' => $hash, ':id' => $userId]);
+        }
+        $rStmt = $pdo->prepare('SELECT name FROM admin_roles WHERE id = :id LIMIT 1');
+        $rStmt->execute([':id' => $newRoleId]);
+        $rName = (string)($rStmt->fetchColumn() ?: $newRoleId);
+        json_response([
+            'id' => (int)$user['id'],
+            'username' => (string)$user['username'],
+            'roleId' => $newRoleId,
+            'roleName' => $rName,
+            'createdAt' => (string)$user['created_at'],
+        ]);
+    }
+    if ($method === 'DELETE') {
+        if ($user['username'] === $session['username']) {
+            json_response(['error' => 'You cannot delete your own active account.'], 400);
+        }
+        if ($user['role_id'] === 'super_admin') {
+            $sc = (int)$pdo->query("SELECT COUNT(*) FROM admin_users WHERE role_id = 'super_admin'")->fetchColumn();
+            if ($sc <= 1) {
+                json_response(['error' => 'Cannot delete the last Super Admin.'], 400);
+            }
+        }
+        $pdo->prepare('DELETE FROM admin_sessions WHERE username = :u')->execute([':u' => $user['username']]);
+        $pdo->prepare('DELETE FROM admin_users WHERE id = :id')->execute([':id' => $userId]);
+        json_response(['ok' => true]);
+    }
+}
+
 // --- Reset defaults ---
 if ($path === '/api/admin/reset-defaults' && $method === 'POST') {
     require_admin($pdo);
@@ -530,15 +720,75 @@ function ensure_runtime_tables(PDO $pdo): void {
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
     );
+    $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS admin_roles (
+            id VARCHAR(60) PRIMARY KEY,
+            name VARCHAR(100) NOT NULL,
+            description VARCHAR(255) NOT NULL DEFAULT \'\',
+            permissions TEXT NOT NULL,
+            is_system TINYINT(1) NOT NULL DEFAULT 0,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+    );
+    // Seed default roles
+    $seedRoles = [
+        ['super_admin', 'Super Admin', 'Full access to all settings, content, inquiries, and user roles.', all_permission_keys(), 1],
+        ['editor', 'Content Editor', 'Manage website pages, services, manpower trades, documents, and team.', ['overview','comingSoon','settings','services','manpower','certifications','team','sections'], 0],
+        ['manager', 'Inquiries Manager', 'View and respond to customer inquiries and quote requests.', ['overview','inquiries'], 0],
+    ];
+    $rIns = $pdo->prepare('INSERT IGNORE INTO admin_roles (id, name, description, permissions, is_system) VALUES (:id, :n, :d, :p, :s)');
+    foreach ($seedRoles as [$rid, $rname, $rdesc, $rperms, $rsys]) {
+        $rIns->execute([':id' => $rid, ':n' => $rname, ':d' => $rdesc, ':p' => json_encode($rperms), ':s' => $rsys]);
+    }
+    // Add role_id column to admin_users if missing
+    $colCheck = $pdo->query("SHOW COLUMNS FROM admin_users LIKE 'role_id'")->fetch();
+    if (!$colCheck) {
+        $pdo->exec("ALTER TABLE admin_users ADD COLUMN role_id VARCHAR(60) NOT NULL DEFAULT 'super_admin'");
+    }
     // Ensure default admin account exists when no admin users are configured
     $count = (int)$pdo->query('SELECT COUNT(*) FROM admin_users')->fetchColumn();
     if ($count === 0) {
-        $stmt = $pdo->prepare('INSERT IGNORE INTO admin_users (username, password_hash) VALUES (:u, :p)');
+        $stmt = $pdo->prepare('INSERT IGNORE INTO admin_users (username, password_hash, role_id) VALUES (:u, :p, :r)');
         $stmt->execute([
             ':u' => 'admin-smb',
             ':p' => password_hash('admin123456123', PASSWORD_DEFAULT),
+            ':r' => 'super_admin',
         ]);
     }
+}
+
+function all_permission_keys(): array {
+    return ['overview','inquiries','comingSoon','settings','services','manpower','certifications','team','sections','roles','security'];
+}
+
+function clean_permissions($input): array {
+    if (!is_array($input)) {
+        return ['overview'];
+    }
+    $allowed = all_permission_keys();
+    $out = [];
+    foreach ($input as $p) {
+        if (is_string($p) && in_array($p, $allowed, true) && !in_array($p, $out, true)) {
+            $out[] = $p;
+        }
+    }
+    return count($out) > 0 ? $out : ['overview'];
+}
+
+function load_roles(PDO $pdo): array {
+    $rows = $pdo->query(
+        'SELECT r.*, (SELECT COUNT(*) FROM admin_users u WHERE u.role_id = r.id) AS user_count
+         FROM admin_roles r
+         ORDER BY r.is_system DESC, r.id ASC'
+    )->fetchAll();
+    return array_map(fn($r) => [
+        'id' => (string)$r['id'],
+        'name' => (string)$r['name'],
+        'description' => (string)($r['description'] ?? ''),
+        'permissions' => json_decode((string)$r['permissions'], true) ?: [],
+        'isSystem' => (bool)$r['is_system'],
+        'userCount' => (int)($r['user_count'] ?? 0),
+    ], $rows);
 }
 
 function load_seed_data(): array {
@@ -598,7 +848,16 @@ function get_active_session(PDO $pdo): ?array {
     if ($token === null) {
         return null;
     }
-    $stmt = $pdo->prepare('SELECT token, username, expires_at FROM admin_sessions WHERE token = :t LIMIT 1');
+    $stmt = $pdo->prepare(
+        'SELECT s.token, s.username, s.expires_at,
+                COALESCE(u.role_id, \'super_admin\') AS role_id,
+                COALESCE(r.name, \'Super Admin\') AS role_name,
+                r.permissions AS role_permissions
+         FROM admin_sessions s
+         LEFT JOIN admin_users u ON u.username = s.username
+         LEFT JOIN admin_roles r ON r.id = u.role_id
+         WHERE s.token = :t LIMIT 1'
+    );
     $stmt->execute([':t' => $token]);
     $row = $stmt->fetch();
     if (!$row) {
@@ -608,13 +867,27 @@ function get_active_session(PDO $pdo): ?array {
         $pdo->prepare('DELETE FROM admin_sessions WHERE token = :t')->execute([':t' => $token]);
         return null;
     }
-    return $row;
+    $perms = json_decode((string)($row['role_permissions'] ?? ''), true);
+    if (!is_array($perms) || $row['role_id'] === 'super_admin') {
+        $perms = all_permission_keys();
+    }
+    return [
+        'token' => (string)$row['token'],
+        'username' => (string)$row['username'],
+        'expires_at' => (int)$row['expires_at'],
+        'roleId' => (string)$row['role_id'],
+        'roleName' => (string)$row['role_name'],
+        'permissions' => $perms,
+    ];
 }
 
-function require_admin(PDO $pdo): array {
+function require_admin(PDO $pdo, ?string $permission = null): array {
     $session = get_active_session($pdo);
     if ($session === null) {
         json_response(['error' => 'Authentication required.'], 401);
+    }
+    if ($permission !== null && !in_array($permission, $session['permissions'], true)) {
+        json_response(['error' => 'You do not have permission for this action.'], 403);
     }
     return $session;
 }
