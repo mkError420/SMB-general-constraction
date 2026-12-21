@@ -63,8 +63,8 @@ export function ComingSoonEditor({ settings, apiCall, onSaved, onError }: Props)
           </h2>
           <p className="text-xs text-[#4B5973] mt-1">
             {form.enabled
-              ? 'Visitors currently see the Coming Soon landing page. /admin remains accessible.'
-              : 'Disabled — visitors currently see your full live website.'}
+              ? 'Visitors see the Coming Soon landing page until logged in. While signed in as admin, you can view the full live website anytime.'
+              : 'Disabled — all visitors currently see your full live website.'}
           </p>
         </div>
 

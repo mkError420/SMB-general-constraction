@@ -73,14 +73,34 @@ export function SiteProvider({ children }: { children: ReactNode }) {
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [quotePreset, setQuotePreset] = useState<QuotePreset>({});
 
-  // Admin session token held strictly in memory (never written to localStorage/sessionStorage)
-  const [adminToken, setAdminToken] = useState<string | null>(null);
+  // Persist admin session token in localStorage so the signed-in admin can preview
+  // the full live frontend across page refreshes and new tabs (cleared on logout / 401).
+  const [adminToken, setAdminTokenState] = useState<string | null>(() => {
+    try {
+      return window.localStorage.getItem('smb_admin_token');
+    } catch {
+      return null;
+    }
+  });
   const [adminAuth, setAdminAuth] = useState<AdminAuthState>({
     setupRequired: false,
     authenticated: false,
     envManaged: false,
     username: null,
   });
+
+  const setAdminToken = useCallback((token: string | null) => {
+    setAdminTokenState(token);
+    try {
+      if (token) {
+        window.localStorage.setItem('smb_admin_token', token);
+      } else {
+        window.localStorage.removeItem('smb_admin_token');
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   const setLang = useCallback((next: Language) => {
     setLangState(next);
@@ -153,6 +173,14 @@ export function SiteProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     refreshSiteData();
   }, [refreshSiteData]);
+
+  useEffect(() => {
+    if (adminToken) {
+      refreshAdminStatus(adminToken);
+    }
+    // Only check persisted token on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const openQuote = useCallback((preset?: QuotePreset) => {
     setQuotePreset(preset ?? {});
