@@ -164,6 +164,9 @@ if ($path === '/api/admin/settings' && $method === 'PUT') {
     if (array_key_exists('prospectusUrl', $b)) {
         $cur['prospectusUrl'] = sanitize_safe_url($b['prospectusUrl'], $cur['prospectusUrl'] ?? '');
     }
+    if (array_key_exists('loginBgImageUrl', $b)) {
+        $cur['loginBgImageUrl'] = sanitize_safe_url($b['loginBgImageUrl'], '/assets/smb/hero-refinery.jpg');
+    }
     if (isset($b['ownerStatementEn']) && is_array($b['ownerStatementEn'])) {
         $cur['ownerStatementEn'] = clean_str_array($b['ownerStatementEn'], 12, 1500);
     }

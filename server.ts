@@ -382,6 +382,9 @@ async function startServer() {
       heroCtaEn: cleanString(b.heroCtaEn ?? current.heroCtaEn, 60),
       heroCtaAr: cleanString(b.heroCtaAr ?? current.heroCtaAr, 60),
       prospectusUrl: sanitizeSafeUrl(b.prospectusUrl ?? current.prospectusUrl, current.prospectusUrl),
+      loginBgImageUrl: b.loginBgImageUrl !== undefined
+        ? sanitizeSafeUrl(b.loginBgImageUrl, '/assets/smb/hero-refinery.jpg')
+        : current.loginBgImageUrl,
       ownerNameEn: cleanString(b.ownerNameEn ?? current.ownerNameEn, 160),
       ownerNameAr: cleanString(b.ownerNameAr ?? current.ownerNameAr, 160),
       ownerTitleEn: cleanString(b.ownerTitleEn ?? current.ownerTitleEn, 160),

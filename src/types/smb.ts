@@ -50,6 +50,7 @@ export interface SiteSettings {
   ownerTitleAr: string;
   ownerStatementEn: string[];
   ownerStatementAr: string[];
+  loginBgImageUrl?: string;
   comingSoon?: ComingSoonSettings;
 }
 
