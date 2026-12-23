@@ -153,6 +153,7 @@ export function HomePage() {
 
             <div className="lg:col-span-5">
               <div
+                dir="ltr"
                 className="group relative h-72 sm:h-96 lg:h-full min-h-[340px] rounded-xl overflow-hidden border border-white/15 bg-[#0B112B]"
                 onMouseEnter={() => setIsPaused(true)}
                 onMouseLeave={() => setIsPaused(false)}
@@ -160,7 +161,6 @@ export function HomePage() {
                 aria-label={lang === 'ar' ? 'صور الخدمات' : 'Service showcase'}
               >
                 <div
-                  dir="ltr"
                   className={`flex w-full h-full ${
                     isTransitioning ? 'transition-transform duration-700 ease-in-out' : ''
                   }`}
@@ -182,7 +182,10 @@ export function HomePage() {
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B112B]/85 via-[#0B112B]/15 to-[#0B112B]/25" />
 
                 {currentSlide?.code && (
-                  <div className="pointer-events-none absolute top-4 inset-x-4 flex items-center justify-between gap-2">
+                  <div
+                    dir={isRtl ? 'rtl' : 'ltr'}
+                    className="pointer-events-none absolute top-4 inset-x-4 flex items-center justify-between gap-2"
+                  >
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0B112B]/65 backdrop-blur-sm border border-white/15 text-xs font-medium text-white max-w-full truncate">
                       <span className="font-mono-num text-[#EAB308]">{currentSlide.code}</span>
                       <span aria-hidden="true">·</span>
@@ -214,7 +217,7 @@ export function HomePage() {
                   </>
                 )}
 
-                <div className="absolute bottom-5 inset-x-5 space-y-3">
+                <div dir={isRtl ? 'rtl' : 'ltr'} className="absolute bottom-5 inset-x-5 space-y-3">
                   <div className="flex items-end justify-between gap-4">
                     <div>
                       <p className="text-xs text-slate-300">
@@ -281,13 +284,15 @@ export function HomePage() {
               <span>{lang === 'ar' ? 'القوى العاملة' : 'Manpower'}</span>
             </button>
 
-            <div className="smb-ticker-wrapper relative flex-1 min-w-0 overflow-hidden flex items-center py-2.5">
+            <div
+              dir="ltr"
+              className="smb-ticker-wrapper relative flex-1 min-w-0 overflow-hidden flex items-center py-2.5"
+            >
               <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#070B1E] to-transparent z-10" />
               <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#070B1E] to-transparent z-10" />
 
               <div
-                dir="ltr"
-                className="smb-ticker-track"
+                className={`smb-ticker-track ${isRtl ? 'smb-ticker-track--rtl' : ''}`}
                 style={{ animationDuration: `${tickerDurationSec}s` }}
               >
                 {[0, 1].map((dupIdx) => (

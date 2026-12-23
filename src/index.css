@@ -61,6 +61,15 @@
   }
 }
 
+@keyframes smb-marquee-rtl {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 .smb-ticker-track {
   display: flex;
   width: max-content;
@@ -68,6 +77,10 @@
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   will-change: transform;
+}
+
+.smb-ticker-track--rtl {
+  animation-name: smb-marquee-rtl;
 }
 
 .smb-ticker-wrapper:hover .smb-ticker-track {
