@@ -104,7 +104,9 @@ export function HomePage() {
 
   const { settings, services, manpowerCategories, certifications, sections } = siteData;
   const activeServices = services.filter((s) => s.active).slice(0, 4);
-  const totalRoles = manpowerCategories.reduce((sum, cat) => sum + cat.roles.length, 0);
+  const sortedCategories = [...manpowerCategories].sort((a, b) => a.order - b.order);
+  const totalRoles = sortedCategories.reduce((sum, cat) => sum + cat.roles.length, 0);
+  const tickerDurationSec = Math.max(45, totalRoles * 2.2);
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
   const currentSlide = effectiveSlides[activeDotIndex];
 
@@ -258,6 +260,93 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Dynamic Manpower Category & Sub-Category Infinite Ticker */}
+      {sortedCategories.length > 0 && (
+        <section
+          aria-label={
+            lang === 'ar'
+              ? 'شريط فئات وتخصصات القوى العاملة'
+              : 'Manpower categories and trades ticker'
+          }
+          className="bg-[#070B1E] text-white border-y border-white/10 overflow-hidden"
+        >
+          <div className="flex items-stretch">
+            <button
+              type="button"
+              onClick={() => navigate('manpower')}
+              className="shrink-0 z-10 bg-[#EAB308] hover:bg-[#D49F06] text-[#0B112B] px-3.5 sm:px-5 py-2.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-colors"
+            >
+              <span className="w-2 h-2 rounded-full bg-[#0B112B] animate-pulse" aria-hidden="true" />
+              <span>{lang === 'ar' ? 'القوى العاملة' : 'Manpower'}</span>
+            </button>
+
+            <div className="smb-ticker-wrapper relative flex-1 min-w-0 overflow-hidden flex items-center py-2.5">
+              <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#070B1E] to-transparent z-10" />
+              <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#070B1E] to-transparent z-10" />
+
+              <div
+                dir="ltr"
+                className="smb-ticker-track"
+                style={{ animationDuration: `${tickerDurationSec}s` }}
+              >
+                {[0, 1].map((dupIdx) => (
+                  <div
+                    key={dupIdx}
+                    aria-hidden={dupIdx === 1}
+                    className="flex items-center gap-6 pr-6 shrink-0"
+                  >
+                    {sortedCategories.map((cat) => (
+                      <div
+                        key={`${dupIdx}-${cat.id}`}
+                        dir={isRtl ? 'rtl' : 'ltr'}
+                        className="flex items-center gap-2.5 shrink-0"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => navigate('manpower')}
+                          tabIndex={dupIdx === 1 ? -1 : 0}
+                          className="text-xs font-bold text-[#EAB308] hover:underline whitespace-nowrap"
+                        >
+                          {lang === 'ar' ? cat.titleAr : cat.titleEn}
+                        </button>
+                        {cat.roles.length > 0 && (
+                          <>
+                            <span className="text-white/30" aria-hidden="true">
+                              :
+                            </span>
+                            <div className="flex items-center gap-2.5">
+                              {cat.roles.map((role) => (
+                                <span
+                                  key={`${dupIdx}-${cat.id}-${role.id}`}
+                                  className="inline-flex items-center gap-2.5 whitespace-nowrap"
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => navigate('manpower')}
+                                    tabIndex={dupIdx === 1 ? -1 : 0}
+                                    className="text-xs text-slate-200 hover:text-white transition-colors whitespace-nowrap"
+                                  >
+                                    {lang === 'ar' ? role.nameAr : role.nameEn}
+                                  </button>
+                                  <span
+                                    className="w-1 h-1 rounded-full bg-white/30 shrink-0"
+                                    aria-hidden="true"
+                                  />
+                                </span>
+                              ))}
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Full-width Quantitative Trust Strip */}
       <section className="bg-white border-b border-[#E2E7F0]">

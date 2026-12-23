@@ -52,6 +52,28 @@
   background: radial-gradient(circle at 88% 18%, #253ab8 0%, #15255a 42%, #0b112b 82%, #070b1e 100%);
 }
 
+@keyframes smb-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.smb-ticker-track {
+  display: flex;
+  width: max-content;
+  animation-name: smb-marquee;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.smb-ticker-wrapper:hover .smb-ticker-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
