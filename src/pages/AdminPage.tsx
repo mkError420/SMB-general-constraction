@@ -19,6 +19,8 @@ import {
   UserCog,
   Building2,
   Handshake,
+  Menu,
+  X,
 } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { AdminAuthGate } from '../components/admin/AdminAuthGate';
@@ -80,6 +82,28 @@ export function AdminPage() {
   const [newPassword, setNewPassword] = useState('');
   const [loginBgUrl, setLoginBgUrl] = useState('');
   const [uploadingLoginBg, setUploadingLoginBg] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) setMobileMenuOpen(false);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', handleResize);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     if (siteData?.settings.loginBgImageUrl !== undefined) {
@@ -317,15 +341,20 @@ export function AdminPage() {
     .flatMap((sec) => sec.items.map((item) => ({ ...item, section: sec.title })))
     .find((item) => item.id === tab);
 
+  const handleSelectTab = (nextTab: AdminTab) => {
+    setTab(nextTab);
+    setMobileMenuOpen(false);
+  };
+
   return (
     <div className="min-h-screen bg-[#F5F7FA] flex flex-col lg:flex-row" dir="ltr">
-      {/* Sidebar */}
-      <aside className="lg:w-64 shrink-0 bg-[#0B112B] text-white flex flex-col">
-        <div className="p-5 border-b border-white/10 flex items-center gap-3">
+      {/* Mobile & Tablet Top Bar */}
+      <div className="lg:hidden sticky top-0 z-30 bg-[#0B112B] text-white px-4 py-3 border-b border-white/10 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <img
             src="/assets/smb/smb-logo-light.png"
             alt="SMB Logo"
-            className="h-8 w-auto object-contain"
+            className="h-8 w-auto object-contain shrink-0"
             referrerPolicy="no-referrer"
           />
           <div className="min-w-0">
@@ -333,16 +362,69 @@ export function AdminPage() {
             <p className="text-xs text-slate-400 truncate">{adminAuth.roleName || 'Dynamic CMS'}</p>
           </div>
         </div>
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(true)}
+          aria-label="Open navigation menu"
+          aria-expanded={mobileMenuOpen}
+          aria-controls="admin-mobile-drawer"
+          className="p-2 rounded-md text-slate-200 hover:text-white hover:bg-white/10 transition-colors shrink-0"
+        >
+          <Menu className="w-6 h-6" aria-hidden="true" />
+        </button>
+      </div>
 
-        <nav className="p-3 flex lg:flex-col gap-2 lg:gap-4 overflow-x-auto lg:overflow-visible flex-1">
+      {/* Mobile & Tablet Backdrop */}
+      <div
+        aria-hidden="true"
+        onClick={() => setMobileMenuOpen(false)}
+        className={`lg:hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-[1px] transition-opacity duration-300 ease-out ${
+          mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+      />
+
+      {/* Sidebar (Desktop fixed left; Mobile/Tablet right-to-left slide-out drawer) */}
+      <aside
+        id="admin-mobile-drawer"
+        aria-label="Admin navigation"
+        className={`bg-[#0B112B] text-white flex flex-col shrink-0 fixed inset-y-0 right-0 z-50 w-72 max-w-[85vw] shadow-2xl transform transition-[transform,visibility] duration-300 ease-out lg:static lg:inset-auto lg:z-auto lg:w-64 lg:max-w-none lg:shadow-none lg:translate-x-0 lg:visible lg:pointer-events-auto ${
+          mobileMenuOpen
+            ? 'translate-x-0 visible pointer-events-auto'
+            : 'translate-x-full invisible pointer-events-none'
+        }`}
+      >
+        <div className="p-5 border-b border-white/10 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <img
+              src="/assets/smb/smb-logo-light.png"
+              alt="SMB Logo"
+              className="h-8 w-auto object-contain shrink-0"
+              referrerPolicy="no-referrer"
+            />
+            <div className="min-w-0">
+              <p className="text-sm font-bold truncate">{adminAuth.username || 'SMB Admin'}</p>
+              <p className="text-xs text-slate-400 truncate">{adminAuth.roleName || 'Dynamic CMS'}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label="Close navigation menu"
+            className="lg:hidden p-1.5 rounded-md text-slate-300 hover:text-white hover:bg-white/10 transition-colors shrink-0"
+          >
+            <X className="w-5 h-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <nav className="p-3 flex flex-col gap-4 overflow-y-auto flex-1">
           {navSections.map((section, secIdx) => (
             <div
               key={section.title}
-              className={`flex lg:flex-col gap-1 ${
-                secIdx > 0 ? 'lg:pt-3 lg:border-t lg:border-white/10' : ''
+              className={`flex flex-col gap-1 ${
+                secIdx > 0 ? 'pt-3 border-t border-white/10' : ''
               }`}
             >
-              <p className="hidden lg:block px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400/90 select-none">
+              <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400/90 select-none">
                 {section.title}
               </p>
               {section.items.map((item) => {
@@ -352,7 +434,7 @@ export function AdminPage() {
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setTab(item.id)}
+                    onClick={() => handleSelectTab(item.id)}
                     className={`flex items-center justify-between gap-2.5 px-3 py-2 text-sm font-medium rounded-md whitespace-nowrap transition-colors ${
                       active
                         ? 'bg-[#1B3E7A] text-white shadow-sm'
@@ -375,10 +457,13 @@ export function AdminPage() {
           ))}
         </nav>
 
-        <div className="p-3 border-t border-white/10 flex lg:flex-col gap-1">
+        <div className="p-3 border-t border-white/10 flex flex-col gap-1">
           <button
             type="button"
-            onClick={() => navigate('home')}
+            onClick={() => {
+              setMobileMenuOpen(false);
+              navigate('home');
+            }}
             className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 rounded-md whitespace-nowrap"
           >
             <ExternalLink className="w-4 h-4" />
@@ -386,7 +471,10 @@ export function AdminPage() {
           </button>
           <button
             type="button"
-            onClick={handleLogout}
+            onClick={() => {
+              setMobileMenuOpen(false);
+              handleLogout();
+            }}
             className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-300 hover:text-[#EAB308] hover:bg-white/5 rounded-md whitespace-nowrap"
           >
             <LogOut className="w-4 h-4" />
