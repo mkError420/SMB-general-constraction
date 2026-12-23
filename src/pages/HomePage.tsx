@@ -1,15 +1,112 @@
-import { ArrowLeft, ArrowRight, Check, FileText, ShieldCheck } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, FileText, ShieldCheck } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { ImageWithFallback } from '../components/ImageWithFallback';
 
 export function HomePage() {
   const { siteData, lang, isRtl, navigate, openQuote } = useSite();
+  const [slideIndex, setSlideIndex] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(true);
+  const [isPaused, setIsPaused] = useState(false);
+
+  const rawServices = siteData?.services ?? [];
+  const heroSlides = rawServices
+    .filter((s) => s.active && s.imageUrl && s.imageUrl.trim().length > 0)
+    .sort((a, b) => a.order - b.order)
+    .map((s) => ({
+      id: s.id,
+      code: s.code,
+      imageUrl: s.imageUrl,
+      titleEn: s.titleEn,
+      titleAr: s.titleAr,
+    }));
+
+  const effectiveSlides =
+    heroSlides.length > 0
+      ? heroSlides
+      : [
+          {
+            id: 'default-hero',
+            code: '',
+            imageUrl: '/assets/smb/hero-refinery.jpg',
+            titleEn: 'Industrial refinery facility and field engineer at sunset',
+            titleAr: 'منشأة بتروكيماوية ومهندس ميداني عند الغروب',
+          },
+        ];
+
+  const hasMultipleSlides = effectiveSlides.length > 1;
+  const trackSlides = hasMultipleSlides
+    ? [...effectiveSlides, effectiveSlides[0]]
+    : effectiveSlides;
+  const activeDotIndex = slideIndex % effectiveSlides.length;
+
+  useEffect(() => {
+    setSlideIndex(0);
+    setIsTransitioning(false);
+    const id = window.requestAnimationFrame(() => setIsTransitioning(true));
+    return () => window.cancelAnimationFrame(id);
+  }, [effectiveSlides.length]);
+
+  useEffect(() => {
+    if (!hasMultipleSlides || isPaused) return;
+    const timer = window.setInterval(() => {
+      setIsTransitioning(true);
+      setSlideIndex((prev) => (prev >= effectiveSlides.length ? 0 : prev + 1));
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [hasMultipleSlides, isPaused, effectiveSlides.length]);
+
+  const handleTrackTransitionEnd = () => {
+    if (hasMultipleSlides && slideIndex >= effectiveSlides.length) {
+      setIsTransitioning(false);
+      setSlideIndex(0);
+    }
+  };
+
+  useEffect(() => {
+    if (!isTransitioning) {
+      const id = window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => setIsTransitioning(true));
+      });
+      return () => window.cancelAnimationFrame(id);
+    }
+  }, [isTransitioning]);
+
+  const goToSlide = (targetIndex: number) => {
+    setIsTransitioning(true);
+    setSlideIndex(targetIndex);
+  };
+
+  const handlePrevSlide = () => {
+    if (!hasMultipleSlides) return;
+    if (slideIndex === 0) {
+      setIsTransitioning(false);
+      setSlideIndex(effectiveSlides.length);
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          setIsTransitioning(true);
+          setSlideIndex(effectiveSlides.length - 1);
+        });
+      });
+      return;
+    }
+    setIsTransitioning(true);
+    setSlideIndex((prev) => prev - 1);
+  };
+
+  const handleNextSlide = () => {
+    if (!hasMultipleSlides) return;
+    setIsTransitioning(true);
+    setSlideIndex((prev) => (prev >= effectiveSlides.length ? 0 : prev + 1));
+  };
+
   if (!siteData) return null;
 
   const { settings, services, manpowerCategories, certifications, sections } = siteData;
   const activeServices = services.filter((s) => s.active).slice(0, 4);
   const totalRoles = manpowerCategories.reduce((sum, cat) => sum + cat.roles.length, 0);
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
+  const currentSlide = effectiveSlides[activeDotIndex];
 
   return (
     <div className="bg-[#F5F7FA]">
@@ -53,33 +150,108 @@ export function HomePage() {
             </div>
 
             <div className="lg:col-span-5">
-              <div className="relative h-72 sm:h-96 lg:h-full min-h-[340px] rounded-xl overflow-hidden border border-white/15">
-                <ImageWithFallback
-                  src="/assets/smb/hero-refinery.jpg"
-                  alt={
-                    lang === 'ar'
-                      ? 'منشأة بتروكيماوية ومهندس ميداني عند الغروب'
-                      : 'Industrial refinery facility and field engineer at sunset'
-                  }
-                  loading="eager"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0B112B]/80 via-transparent to-transparent" />
-                <div className="absolute bottom-5 inset-x-5 flex items-end justify-between gap-4">
-                  <div>
-                    <p className="text-xs text-slate-300">
-                      {lang === 'ar' ? 'رمز مورد أرامكو السعودية' : 'Saudi Aramco Vendor Code'}
-                    </p>
-                    <p className="text-xl font-bold text-white font-mono-num">
-                      {settings.aramcoVendorCode}
-                    </p>
+              <div
+                className="group relative h-72 sm:h-96 lg:h-full min-h-[340px] rounded-xl overflow-hidden border border-white/15 bg-[#0B112B]"
+                onMouseEnter={() => setIsPaused(true)}
+                onMouseLeave={() => setIsPaused(false)}
+                aria-roledescription="carousel"
+                aria-label={lang === 'ar' ? 'صور الخدمات' : 'Service showcase'}
+              >
+                <div
+                  dir="ltr"
+                  className={`flex w-full h-full ${
+                    isTransitioning ? 'transition-transform duration-700 ease-in-out' : ''
+                  }`}
+                  style={{ transform: `translateX(-${slideIndex * 100}%)` }}
+                  onTransitionEnd={handleTrackTransitionEnd}
+                >
+                  {trackSlides.map((slide, idx) => (
+                    <div key={`${slide.id}-${idx}`} className="w-full h-full shrink-0">
+                      <ImageWithFallback
+                        src={slide.imageUrl}
+                        alt={lang === 'ar' ? slide.titleAr : slide.titleEn}
+                        loading="eager"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B112B]/85 via-[#0B112B]/15 to-[#0B112B]/25" />
+
+                {currentSlide?.code && (
+                  <div className="pointer-events-none absolute top-4 inset-x-4 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0B112B]/65 backdrop-blur-sm border border-white/15 text-xs font-medium text-white max-w-full truncate">
+                      <span className="font-mono-num text-[#EAB308]">{currentSlide.code}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="truncate">
+                        {lang === 'ar' ? currentSlide.titleAr : currentSlide.titleEn}
+                      </span>
+                    </span>
                   </div>
-                  <img
-                    src="/assets/smb/vision-2030.png"
-                    alt="Saudi Vision 2030"
-                    className="h-11 w-auto object-contain"
-                    referrerPolicy="no-referrer"
-                  />
+                )}
+
+                {hasMultipleSlides && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handlePrevSlide}
+                      aria-label={lang === 'ar' ? 'الصورة السابقة' : 'Previous service image'}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#0B112B]/60 hover:bg-[#0B112B]/85 border border-white/20 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                    >
+                      <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNextSlide}
+                      aria-label={lang === 'ar' ? 'الصورة التالية' : 'Next service image'}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#0B112B]/60 hover:bg-[#0B112B]/85 border border-white/20 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                    >
+                      <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </>
+                )}
+
+                <div className="absolute bottom-5 inset-x-5 space-y-3">
+                  <div className="flex items-end justify-between gap-4">
+                    <div>
+                      <p className="text-xs text-slate-300">
+                        {lang === 'ar' ? 'رمز مورد أرامكو السعودية' : 'Saudi Aramco Vendor Code'}
+                      </p>
+                      <p className="text-xl font-bold text-white font-mono-num">
+                        {settings.aramcoVendorCode}
+                      </p>
+                    </div>
+                    <img
+                      src="/assets/smb/vision-2030.png"
+                      alt="Saudi Vision 2030"
+                      className="h-11 w-auto object-contain"
+                      referrerPolicy="no-referrer"
+                    />
+                  </div>
+
+                  {hasMultipleSlides && (
+                    <div className="flex items-center justify-center gap-1.5" role="tablist">
+                      {effectiveSlides.map((slide, idx) => {
+                        const active = idx === activeDotIndex;
+                        return (
+                          <button
+                            key={slide.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            aria-label={lang === 'ar' ? slide.titleAr : slide.titleEn}
+                            onClick={() => goToSlide(idx)}
+                            className={`h-1.5 rounded-full transition-all duration-300 ${
+                              active
+                                ? 'w-6 bg-[#EAB308]'
+                                : 'w-1.5 bg-white/50 hover:bg-white/80'
+                            }`}
+                          />
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
