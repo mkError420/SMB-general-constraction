@@ -87,6 +87,61 @@
   animation-play-state: paused;
 }
 
+/* Custom animated hand cursor (desktop fine pointer only) */
+@media (pointer: fine) and (hover: hover) {
+  html.smb-custom-cursor,
+  html.smb-custom-cursor * {
+    cursor: none !important;
+  }
+
+  html.smb-custom-cursor input,
+  html.smb-custom-cursor textarea,
+  html.smb-custom-cursor [contenteditable='true'] {
+    cursor: text !important;
+  }
+
+  html.smb-custom-cursor select {
+    cursor: pointer !important;
+  }
+}
+
+@keyframes smb-cursor-ripple {
+  0% {
+    width: 14px;
+    height: 14px;
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  100% {
+    width: 56px;
+    height: 56px;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+}
+
+@keyframes smb-cursor-ring-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(234, 179, 8, 0);
+  }
+}
+
+.smb-cursor-ripple {
+  position: fixed;
+  border-radius: 9999px;
+  border: 2px solid #0b112b;
+  background-color: rgba(234, 179, 8, 0.2);
+  pointer-events: none;
+  animation: smb-cursor-ripple 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.smb-cursor-ring-pulse {
+  animation: smb-cursor-ring-pulse 1.3s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

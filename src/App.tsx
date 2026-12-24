@@ -3,6 +3,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { QuoteModal } from './components/QuoteModal';
 import { SeoHead } from './components/SeoHead';
+import { CustomCursor } from './components/CustomCursor';
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
 import { ServicesPage } from './pages/ServicesPage';
@@ -84,6 +85,7 @@ function AppShell() {
 export default function App() {
   return (
     <SiteProvider>
+      <CustomCursor />
       <AppShell />
     </SiteProvider>
   );
