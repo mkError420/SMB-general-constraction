@@ -979,7 +979,6 @@ export function CertificationsEditor({
                 <option value="aramco">Saudi Aramco</option>
                 <option value="iso">ISO Certificate</option>
                 <option value="government">Government / CR</option>
-                <option value="chamber">Chamber of Commerce</option>
               </select>
             </div>
             <div>

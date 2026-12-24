@@ -4,7 +4,7 @@ import { useSite } from '../context/SiteContext';
 import { ImageWithFallback } from '../components/ImageWithFallback';
 import type { CertificationItem } from '../types/smb';
 
-type CertFilter = 'all' | 'aramco' | 'iso' | 'government' | 'chamber';
+type CertFilter = 'all' | 'aramco' | 'iso' | 'government';
 
 export function CertificationsPage() {
   const { siteData, lang } = useSite();
@@ -30,7 +30,6 @@ export function CertificationsPage() {
     { id: 'aramco', en: 'Saudi Aramco', ar: 'أرامكو السعودية' },
     { id: 'iso', en: 'ISO Certificates', ar: 'شهادات ISO' },
     { id: 'government', en: 'Commercial Reg.', ar: 'السجل التجاري' },
-    { id: 'chamber', en: 'Chamber', ar: 'غرفة الشرقية' },
   ];
 
   return (
