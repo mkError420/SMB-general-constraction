@@ -107,7 +107,11 @@ export function SeoHead() {
       name: settings?.companyNameEn || 'Suliman Muhammed Saleh Almurays General Cont. Est.',
       alternateName: settings?.companyNameAr || undefined,
       url: siteUrl,
-      logo: `${siteUrl}/assets/smb/smb-logo.png`,
+      logo: settings?.logoUrl
+        ? settings.logoUrl.startsWith('http')
+          ? settings.logoUrl
+          : `${siteUrl}${settings.logoUrl.startsWith('/') ? '' : '/'}${settings.logoUrl}`
+        : `${siteUrl}/assets/smb/smb-logo.png`,
       image: ogImage,
       description,
       foundingDate: settings?.establishedYear || '2003',

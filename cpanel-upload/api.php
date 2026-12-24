@@ -255,6 +255,12 @@ if ($path === '/api/admin/settings' && $method === 'PUT') {
     if (array_key_exists('prospectusUrl', $b)) {
         $cur['prospectusUrl'] = sanitize_safe_url($b['prospectusUrl'], $cur['prospectusUrl'] ?? '');
     }
+    if (array_key_exists('logoUrl', $b)) {
+        $cur['logoUrl'] = sanitize_safe_url($b['logoUrl'], '/assets/smb/smb-logo.png');
+    }
+    if (array_key_exists('logoLightUrl', $b)) {
+        $cur['logoLightUrl'] = sanitize_safe_url($b['logoLightUrl'], '/assets/smb/smb-logo-light.png');
+    }
     if (array_key_exists('loginBgImageUrl', $b)) {
         $cur['loginBgImageUrl'] = sanitize_safe_url($b['loginBgImageUrl'], '/assets/smb/hero-refinery.jpg');
     }

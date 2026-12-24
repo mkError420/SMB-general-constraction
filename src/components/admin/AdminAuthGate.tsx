@@ -81,9 +81,9 @@ export function AdminAuthGate() {
           <div className="md:col-span-5 bg-[#0B112B]/80 p-8 sm:p-10 text-white flex flex-col justify-between gap-8 border-b md:border-b-0 md:border-r border-white/10">
             <div className="space-y-6">
               <img
-                src="/assets/smb/smb-logo-light.png"
+                src={settings?.logoLightUrl || '/assets/smb/smb-logo-light.png'}
                 alt={settings?.shortNameEn || 'SMB Contracting'}
-                className="h-12 w-auto object-contain"
+                className="h-16 w-auto object-contain"
                 referrerPolicy="no-referrer"
               />
               <div className="space-y-2">

@@ -32,6 +32,7 @@ export function Navbar() {
     };
   }, [mobileOpen]);
 
+  const logoUrl = siteData?.settings.logoUrl || '/assets/smb/smb-logo.png';
   const brandName =
     lang === 'ar'
       ? siteData?.settings.shortNameAr ?? 'إس إم بي للمقاولات'
@@ -45,23 +46,23 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E2E7F0]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
-        {/* Zone 1: Brand mark (single-line) */}
-        <button
-          type="button"
-          onClick={() => handleNav('home')}
-          className="flex items-center gap-2.5 text-start whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B3E7A] rounded-sm"
-        >
-          <img
-            src="/assets/smb/smb-logo.png"
-            alt="SMB Logo"
-            className="h-8 w-auto object-contain shrink-0"
-            referrerPolicy="no-referrer"
-          />
-          <span className="text-lg font-bold tracking-tight text-[#0B112B] whitespace-nowrap shrink-0">
-            {brandName}
-          </span>
-        </button>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-6">
+          {/* Zone 1: Brand mark (single-line) */}
+          <button
+            type="button"
+            onClick={() => handleNav('home')}
+            className="flex items-center gap-3 text-start whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B3E7A] rounded-sm"
+          >
+            <img
+              src={logoUrl}
+              alt="SMB Logo"
+              className="h-12 sm:h-14 w-auto object-contain shrink-0"
+              referrerPolicy="no-referrer"
+            />
+            <span className="text-lg font-bold tracking-tight text-[#0B112B] whitespace-nowrap shrink-0">
+              {brandName}
+            </span>
+          </button>
 
         {/* Zone 2: 5 concise single-line nav links */}
         <nav
@@ -199,7 +200,7 @@ export function Navbar() {
       <div
         aria-hidden="true"
         onClick={() => setMobileOpen(false)}
-        className={`lg:hidden fixed inset-0 top-16 z-30 bg-[#0B112B]/35 backdrop-blur-[1px] transition-opacity duration-300 ease-out ${
+        className={`lg:hidden fixed inset-0 top-[72px] z-30 bg-[#0B112B]/35 backdrop-blur-[1px] transition-opacity duration-300 ease-out ${
           mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
       />

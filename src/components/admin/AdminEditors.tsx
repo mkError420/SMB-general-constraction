@@ -27,9 +27,56 @@ export function SettingsEditor({
 }: { initial: SiteSettings } & HelperProps) {
   const [form, setForm] = useState<SiteSettings>(initial);
   const [saving, setSaving] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState<'logoUrl' | 'logoLightUrl' | null>(null);
 
   const set = <K extends keyof SiteSettings>(key: K, value: SiteSettings[K]) =>
     setForm((prev) => ({ ...prev, [key]: value }));
+
+  const handleLogoUpload = async (
+    field: 'logoUrl' | 'logoLightUrl',
+    e: ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowed.includes(file.type)) {
+      onError('Please select a JPEG, PNG, WebP, or GIF image.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      onError('Image is too large. Maximum size is 5 MB.');
+      return;
+    }
+    setUploadingLogo(field);
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Failed to read selected file.'));
+        reader.readAsDataURL(file);
+      });
+      const res = await apiCall<{ url: string }>('/api/admin/upload-image', {
+        method: 'POST',
+        body: JSON.stringify({ dataUrl, filename: file.name }),
+      });
+      const updated = { ...form, [field]: res.url };
+      setForm(updated);
+      await apiCall('/api/admin/settings', {
+        method: 'PUT',
+        body: JSON.stringify(updated),
+      });
+      onSaved(
+        field === 'logoUrl'
+          ? 'Main logo uploaded and saved.'
+          : 'Light (dark-background) logo uploaded and saved.',
+      );
+    } catch (err) {
+      onError(err instanceof Error ? err.message : 'Unable to upload logo.');
+    } finally {
+      setUploadingLogo(null);
+    }
+  };
 
   const save = async () => {
     setSaving(true);
@@ -113,6 +160,117 @@ export function SettingsEditor({
               dir="rtl"
               value={form.taglineAr}
               onChange={(e) => set('taglineAr', e.target.value)}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-white border border-[#E2E7F0] rounded-lg p-6 space-y-5">
+        <div>
+          <h3 className="text-sm font-bold text-[#1B3E7A]">Brand Logos</h3>
+          <p className="text-xs text-[#4B5973] mt-0.5">
+            Upload your site logos dynamically. Recommended: transparent PNG or WebP (max 5 MB).
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Main Logo (Light Background) */}
+          <div className="space-y-3 p-4 rounded-lg border border-[#E2E7F0] bg-[#F5F7FA]">
+            <div>
+              <p className="text-xs font-bold text-[#0B112B]">Main Logo (Light Background)</p>
+              <p className="text-[11px] text-[#4B5973]">Shown in Navbar, About page, and SEO.</p>
+            </div>
+            <div className="h-20 rounded-md border border-[#E2E7F0] bg-white flex items-center justify-center p-3">
+              <img
+                src={form.logoUrl || '/assets/smb/smb-logo.png'}
+                alt="Main logo preview"
+                className="max-h-14 w-auto object-contain"
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <label
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border transition-colors ${
+                  uploadingLogo === 'logoUrl'
+                    ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-wait'
+                    : 'bg-white text-[#1B3E7A] border-[#1B3E7A] hover:bg-[#1B3E7A] hover:text-white cursor-pointer'
+                }`}
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>{uploadingLogo === 'logoUrl' ? 'Uploading...' : 'Upload Logo'}</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  disabled={uploadingLogo !== null}
+                  onChange={(e) => handleLogoUpload('logoUrl', e)}
+                  className="sr-only"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() => set('logoUrl', '/assets/smb/smb-logo.png')}
+                className="px-3 py-1.5 text-xs font-medium text-[#4B5973] bg-white border border-[#E2E7F0] hover:text-[#0B112B] rounded-md"
+              >
+                Reset Default
+              </button>
+            </div>
+            <input
+              type="text"
+              dir="ltr"
+              className={inputCls}
+              placeholder="/assets/smb/smb-logo.png"
+              value={form.logoUrl ?? ''}
+              onChange={(e) => set('logoUrl', e.target.value)}
+            />
+          </div>
+
+          {/* Light Logo (Dark Background) */}
+          <div className="space-y-3 p-4 rounded-lg border border-[#E2E7F0] bg-[#F5F7FA]">
+            <div>
+              <p className="text-xs font-bold text-[#0B112B]">Light Logo (Dark Background)</p>
+              <p className="text-[11px] text-[#4B5973]">
+                Shown in Footer, Coming Soon, Admin Login &amp; Sidebar.
+              </p>
+            </div>
+            <div className="h-20 rounded-md border border-[#E2E7F0] bg-[#0B112B] flex items-center justify-center p-3">
+              <img
+                src={form.logoLightUrl || '/assets/smb/smb-logo-light.png'}
+                alt="Light logo preview"
+                className="max-h-14 w-auto object-contain"
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <label
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border transition-colors ${
+                  uploadingLogo === 'logoLightUrl'
+                    ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-wait'
+                    : 'bg-white text-[#1B3E7A] border-[#1B3E7A] hover:bg-[#1B3E7A] hover:text-white cursor-pointer'
+                }`}
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>{uploadingLogo === 'logoLightUrl' ? 'Uploading...' : 'Upload Logo'}</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  disabled={uploadingLogo !== null}
+                  onChange={(e) => handleLogoUpload('logoLightUrl', e)}
+                  className="sr-only"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() => set('logoLightUrl', '/assets/smb/smb-logo-light.png')}
+                className="px-3 py-1.5 text-xs font-medium text-[#4B5973] bg-white border border-[#E2E7F0] hover:text-[#0B112B] rounded-md"
+              >
+                Reset Default
+              </button>
+            </div>
+            <input
+              type="text"
+              dir="ltr"
+              className={inputCls}
+              placeholder="/assets/smb/smb-logo-light.png"
+              value={form.logoLightUrl ?? ''}
+              onChange={(e) => set('logoLightUrl', e.target.value)}
             />
           </div>
         </div>

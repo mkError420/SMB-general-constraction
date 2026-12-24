@@ -438,6 +438,12 @@ async function startServer() {
       heroCtaEn: cleanString(b.heroCtaEn ?? current.heroCtaEn, 60),
       heroCtaAr: cleanString(b.heroCtaAr ?? current.heroCtaAr, 60),
       prospectusUrl: sanitizeSafeUrl(b.prospectusUrl ?? current.prospectusUrl, current.prospectusUrl),
+      logoUrl: b.logoUrl !== undefined
+        ? sanitizeSafeUrl(b.logoUrl, '/assets/smb/smb-logo.png')
+        : current.logoUrl,
+      logoLightUrl: b.logoLightUrl !== undefined
+        ? sanitizeSafeUrl(b.logoLightUrl, '/assets/smb/smb-logo-light.png')
+        : current.logoLightUrl,
       loginBgImageUrl: b.loginBgImageUrl !== undefined
         ? sanitizeSafeUrl(b.loginBgImageUrl, '/assets/smb/hero-refinery.jpg')
         : current.loginBgImageUrl,

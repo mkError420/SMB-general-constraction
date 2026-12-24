@@ -133,9 +133,9 @@ export function ComingSoonPage() {
       <header className="relative z-10 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <img
-            src="/assets/smb/smb-logo-light.png"
+            src={settings?.logoLightUrl || '/assets/smb/smb-logo-light.png'}
             alt={settings?.shortNameEn || 'SMB Contracting'}
-            className="h-9 sm:h-10 w-auto object-contain shrink-0"
+            className="h-12 sm:h-14 w-auto object-contain shrink-0"
             referrerPolicy="no-referrer"
           />
           <div className="min-w-0">

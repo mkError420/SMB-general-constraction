@@ -22,11 +22,11 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
           {/* Company column */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3.5">
               <img
-                src="/assets/smb/smb-logo-light.png"
+                src={s?.logoLightUrl || '/assets/smb/smb-logo-light.png'}
                 alt="SMB Logo"
-                className="h-9 w-auto object-contain"
+                className="h-14 w-auto object-contain shrink-0"
                 referrerPolicy="no-referrer"
               />
               <div>

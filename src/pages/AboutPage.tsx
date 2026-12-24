@@ -156,9 +156,9 @@ export function AboutPage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="flex items-center gap-4 pb-6 border-b border-[#E2E7F0]">
             <img
-              src="/assets/smb/smb-logo.png"
+              src={settings.logoUrl || '/assets/smb/smb-logo.png'}
               alt="SMB Logo"
-              className="h-12 w-auto object-contain shrink-0"
+              className="h-16 w-auto object-contain shrink-0"
               referrerPolicy="no-referrer"
             />
             <div>

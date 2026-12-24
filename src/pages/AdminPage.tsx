@@ -352,9 +352,9 @@ export function AdminPage() {
       <div className="lg:hidden sticky top-0 z-30 bg-[#0B112B] text-white px-4 py-3 border-b border-white/10 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <img
-            src="/assets/smb/smb-logo-light.png"
+            src={siteData.settings.logoLightUrl || '/assets/smb/smb-logo-light.png'}
             alt="SMB Logo"
-            className="h-8 w-auto object-contain shrink-0"
+            className="h-10 w-auto object-contain shrink-0"
             referrerPolicy="no-referrer"
           />
           <div className="min-w-0">
@@ -396,9 +396,9 @@ export function AdminPage() {
         <div className="p-5 border-b border-white/10 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <img
-              src="/assets/smb/smb-logo-light.png"
+              src={siteData.settings.logoLightUrl || '/assets/smb/smb-logo-light.png'}
               alt="SMB Logo"
-              className="h-8 w-auto object-contain shrink-0"
+              className="h-10 w-auto object-contain shrink-0"
               referrerPolicy="no-referrer"
             />
             <div className="min-w-0">
